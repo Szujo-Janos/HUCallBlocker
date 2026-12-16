@@ -33,13 +33,12 @@ internal fun HomeScreen(state: ScreenState, enableRole: () -> Unit,
     pause: (Int) -> Unit, resume: () -> Unit, openFilter: () -> Unit,
     openOptions: () -> Unit, requestNotifications: () -> Unit, requestContacts: () -> Unit) {
     BoxWithConstraints(Modifier.fillMaxSize()) {
-        val compact = maxHeight < 540.dp
+        val compact = maxHeight < 750.dp
         Column(
             Modifier.fillMaxSize().verticalScroll(rememberScrollState())
                 .padding(horizontal = 18.dp, vertical = if (compact) 9.dp else 17.dp),
-            verticalArrangement = Arrangement.spacedBy(if (compact) 12.dp else 17.dp)
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            PageHeading("Áttekintés", "A telefonod hívásvédelme")
             ProtectionHero(state, enableRole, compact)
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 HomeMetric(
@@ -54,11 +53,8 @@ internal fun HomeScreen(state: ScreenState, enableRole: () -> Unit,
             }
             ProtectionTools(state, pause, resume, enableRole, openFilter, openOptions,
                 requestNotifications, requestContacts)
-            GroupHeading("Védelmi áttekintés")
             val ruleTitle = if (state.enabled) "Nemzetközi számok szűrése" else "A szűrés szünetel"
-            FeatureRow(
-                Icons.Filled.Security, "Aktív szabály", ruleTitle
-            )
+            HomeActionTile(Icons.Filled.Security, "Aktív szabály", ruleTitle, Modifier.fillMaxWidth(), openFilter)
             if (state.calls.isNotEmpty()) {
                 val latest = state.calls.first()
                 val format = remember {
@@ -67,12 +63,8 @@ internal fun HomeScreen(state: ScreenState, enableRole: () -> Unit,
                 val countryLabel = remember(latest.number, latest.countryIso) {
                     CountryDialing.label(latest.number, latest.countryIso, withFlag = true)
                 }
-                FeatureRow(
-                    Icons.Filled.History,
-                    "Legutóbbi blokkolás",
-                    "$countryLabel · " +
-                        format.format(Date(latest.timestamp))
-                )
+                HomeActionTile(Icons.Filled.History, "Legutóbbi blokkolás",
+                    "$countryLabel · " + format.format(Date(latest.timestamp)), Modifier.fillMaxWidth())
             }
             Spacer(Modifier.height(6.dp))
         }
@@ -128,8 +120,8 @@ private fun ProtectionHero(state: ScreenState, enableRole: () -> Unit, compact: 
                             color = if (state.active) ShieldColors.heroInk else ShieldColors.heroWarning)
                     }
                     Spacer(Modifier.height(if (compact) 3.dp else 8.dp))
-                    val fieldSize = if (compact) 102.dp else 139.dp
-                    val logoSize = if (compact) 78.dp else 94.dp
+                    val fieldSize = if (compact) 88.dp else 112.dp
+                    val logoSize = if (compact) 68.dp else 82.dp
                     Box(Modifier.fillMaxWidth().height(fieldSize),
                         contentAlignment = Alignment.Center) {
                         Canvas(Modifier.size(fieldSize)) {
@@ -195,4 +187,35 @@ private fun HomeMetric(
                 letterSpacing = 0.7.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
+}
+
+@Composable
+internal fun HomeActionTile(
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    title: String,
+    subtitle: String,
+    modifier: Modifier = Modifier,
+    onClick: (() -> Unit)? = null
+) {
+    val body: @Composable () -> Unit = {
+        Column(Modifier.fillMaxWidth().padding(13.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Surface(shape = RoundedCornerShape(13.dp), color = MaterialTheme.colorScheme.primaryContainer) {
+                    Icon(icon, null, Modifier.padding(9.dp).size(22.dp),
+                        tint = MaterialTheme.colorScheme.onPrimaryContainer)
+                }
+                Spacer(Modifier.weight(1f))
+                if (onClick != null) Icon(Icons.Filled.ChevronRight, null, Modifier.size(19.dp),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+            Text(subtitle, style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+    val shape = RoundedCornerShape(22.dp)
+    val color = MaterialTheme.colorScheme.surface
+    if (onClick != null) Surface(onClick = onClick, modifier = modifier, shape = shape,
+        color = color, tonalElevation = 2.dp, content = body)
+    else Surface(modifier = modifier, shape = shape, color = color, tonalElevation = 2.dp, content = body)
 }
