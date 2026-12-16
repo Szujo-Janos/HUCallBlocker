@@ -43,8 +43,8 @@ class ProtectionWidget : AppWidgetProvider() {
                 views.setTextViewText(R.id.widget_status, status)
                 views.setTextViewText(R.id.widget_screened, counts.screened.toString())
                 views.setTextViewText(R.id.widget_blocked, counts.blocked.toString())
-                views.setImageViewResource(R.id.widget_shield, if (active) R.drawable.widget_orbit_shield else R.drawable.widget_orbit_shield_idle)
-                views.setTextColor(R.id.widget_status, if (active) 0xFF14634C.toInt() else 0xFF874600.toInt())
+                views.setImageViewResource(R.id.widget_shield, if (active) R.drawable.widget_radar else R.drawable.widget_radar_idle)
+                views.setTextColor(R.id.widget_status, if (active) 0xFFB2FFDF.toInt() else 0xFFFFD6A0.toInt())
                 views.setOnClickPendingIntent(R.id.widget_root, open)
                 manager.updateAppWidget(id, views)
             }
