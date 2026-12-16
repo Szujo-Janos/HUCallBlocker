@@ -26,7 +26,8 @@ internal fun OptionsScreen(
     enableRole: () -> Unit,
     requestNotifications: () -> Unit,
     openPrivateBlocking: () -> Unit,
-    refresh: () -> Unit
+    refresh: () -> Unit,
+    openProfiles: () -> Unit
 ) {
     var showHiddenHelp by remember { mutableStateOf(false) }
     var showAbout by rememberSaveable { mutableStateOf(false) }
@@ -60,7 +61,7 @@ internal fun OptionsScreen(
                 "A telefon hívásbeállításainál érhető el",
                 onClick = { showHiddenHelp = true }
             )
-            RuleManagement(refresh)
+            RuleManagement(refresh, openProfiles)
             QuickAccessSettings()
             FeatureRow(
                 Icons.Filled.Info, "Névjegy", "HU Call Blocker · ${BuildConfig.VERSION_NAME}",
