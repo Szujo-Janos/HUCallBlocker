@@ -34,3 +34,12 @@ A meglévő mentett szabályok és naplóformátum változatlanok.
 - Védelmi állapotellenőrzés és közvetlen jogosultsági műveletek.
 - Helyi összesített, napi, havi és 7 napos statisztikák; országok és ismétlődő hívók az utolsó 100 naplóbejegyzésből.
 - Nem kér új rendszerengedélyt. A háttérben az Android késleltetheti az állapotjelzés frissítését, de a következő hívásnál a határidő az irányadó.
+
+## 1.4.0 – Build 25
+
+- Három szabadon menthető védelmi profil, megerősített alkalmazással és törléssel.
+- JSON mentés és visszaállítás a rendszer fájlválasztójával, méret- és szabályellenőrzéssel; a hívásnapló nem része a mentésnek.
+- Android gyorsbeállítási csempe, zárolt készüléken feloldást kér a kapcsoláshoz.
+- Kezdőképernyős állapotwidget, érintésre megnyitja az alkalmazást.
+- A profil és a mentés visszaállítása nem változtatja a védelem kapcsolóját vagy a szünet határidejét. A fájl nem titkosított.
+- A Build 24 tervezett funkciói ebben a kiadásban szerepelnek; a 24-es buildszám kimaradt.

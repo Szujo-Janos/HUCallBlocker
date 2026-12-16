@@ -13,8 +13,8 @@ android {
         applicationId = "hu.szujo.hucallblocker"
         minSdk = 29
         targetSdk = 36
-        versionCode = 23
-        versionName = "1.3.0"
+        versionCode = 25
+        versionName = "1.4.0"
     }
 
     buildTypes {

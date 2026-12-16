@@ -38,6 +38,20 @@ internal object SettingsStore {
         PauseAlarm.sync(context)
     }
 
+    fun snapshot(context: Context): RuleSnapshot = RuleSnapshot(
+        allowContacts(context), allowedCountries(context), allowedNumbers(context), blockedNumbers(context))
+
+    @Synchronized
+    fun restoreRules(context: Context, rules: RuleSnapshot) {
+        require(rules.isValid())
+        prefs(context).edit()
+            .putBoolean(KEY_ALLOW_CONTACTS, rules.allowContacts)
+            .putStringSet(KEY_COUNTRIES, rules.countries)
+            .putStringSet(KEY_ALLOW_NUMBERS, rules.allowed)
+            .putStringSet(KEY_BLOCK_NUMBERS, rules.blocked)
+            .apply()
+    }
+
     /** A korábban mentett beállítások továbbra is érvényesek. */
     fun allowContacts(context: Context): Boolean = prefs(context).getBoolean(KEY_ALLOW_CONTACTS, true)
     fun setAllowContacts(context: Context, value: Boolean) {

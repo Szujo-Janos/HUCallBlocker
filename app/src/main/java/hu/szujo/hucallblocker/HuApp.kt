@@ -118,7 +118,7 @@ internal fun HuApp(
                             2 -> LogScreen(state, clearCalls, refresh, addNumber)
                             else -> OptionsScreen(
                                 state, enableRole, requestNotifications,
-                                openPrivateBlocking
+                                openPrivateBlocking, refresh
                             )
                         }
                     }

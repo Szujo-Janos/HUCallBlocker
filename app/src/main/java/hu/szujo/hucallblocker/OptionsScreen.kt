@@ -24,7 +24,8 @@ internal fun OptionsScreen(
     state: ScreenState,
     enableRole: () -> Unit,
     requestNotifications: () -> Unit,
-    openPrivateBlocking: () -> Unit
+    openPrivateBlocking: () -> Unit,
+    refresh: () -> Unit
 ) {
     var showHiddenHelp by remember { mutableStateOf(false) }
     var showAbout by rememberSaveable { mutableStateOf(false) }
@@ -58,6 +59,9 @@ internal fun OptionsScreen(
                 "A telefon hívásbeállításainál érhető el",
                 onClick = { showHiddenHelp = true }
             )
+            RuleManagement(refresh)
+            GroupHeading("Gyors elérés")
+            HighlightMessage("A telefon gyorsbeállításainál a szerkesztés gombbal add hozzá a HU Call Blocker csempét. A kezdőképernyő hosszan érintésével a Widgetek menüben helyezhető el a védelmi állapot.")
             FeatureRow(
                 Icons.Filled.Info, "Névjegy", "HU Call Blocker · ${BuildConfig.VERSION_NAME}",
                 onClick = { showAbout = true }

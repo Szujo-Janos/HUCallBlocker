@@ -37,6 +37,8 @@ internal object ProtectionNotification {
     }
 
     fun sync(context: Context) {
+        runCatching { ProtectionWidget.refresh(context) }
+        QuickProtectionTile.requestRefresh(context)
         val manager = context.getSystemService(NotificationManager::class.java)
         if (!isProtectionEnabled(context)) {
             manager.cancel(NOTIFICATION_ID)
