@@ -38,6 +38,18 @@
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/protection_widget_info" />
         </receiver>
+        <receiver android:name=".MiniProtectionWidget" android:exported="false" android:label="HU Call Blocker – Mini">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_mini_info" />
+        </receiver>
+        <receiver android:name=".CompactProtectionWidget" android:exported="false" android:label="HU Call Blocker – Kompakt">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_compact_info" />
+        </receiver>
+        <receiver android:name=".DetailedProtectionWidget" android:exported="false" android:label="HU Call Blocker – Részletes">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_detailed_info" />
+        </receiver>
         <receiver android:name=".PauseEndedReceiver" android:exported="false" />
         <receiver
             android:name=".BootCompletedReceiver"
