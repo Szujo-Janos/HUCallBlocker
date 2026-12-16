@@ -20,18 +20,37 @@ internal fun QuickAccessSettings() {
     var message by remember { mutableStateOf<String?>(null) }
     var showQuick by remember { mutableStateOf(false) }
     GroupHeading("Gyors elérés")
-    val addWidget: () -> Unit = {
+    var showWidgets by remember { mutableStateOf(false) }
+    val addWidget: (Class<out ProtectionWidget>) -> Unit = { provider ->
             val requested = runCatching {
                 val manager = AppWidgetManager.getInstance(context)
                 manager.isRequestPinAppWidgetSupported &&
-                    manager.requestPinAppWidget(ComponentName(context, ProtectionWidget::class.java), null, null)
+                    manager.requestPinAppWidget(ComponentName(context, provider), null, null)
             }.getOrDefault(false)
-            if (!requested) message = "Érintsd hosszan a kezdőképernyőt, válaszd a Widgetek menüt, majd a HU hívásvédelem widgetet."
+            if (!requested) message = "Érintsd hosszan a kezdőképernyőt, válaszd a Widgetek menüt, majd a HU Call Blocker kívánt widgettípusát."
     }
     HoneyQuickRow(listOf(
         HoneyAction(Icons.Filled.Tune, "Gyorskapcsoló", null) { showQuick = true },
-        HoneyAction(Icons.Filled.Widgets, "Widget", null, addWidget)
+        HoneyAction(Icons.Filled.Widgets, "Widget", null) { showWidgets = true }
     ))
+    if (showWidgets) PolishedDialog(onDismissRequest = { showWidgets = false },
+        title = { Text("Widget kiválasztása") }, icon = Icons.Filled.Widgets,
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                FeatureRow(Icons.Filled.Security, "Mini · 1×1", "Pajzs és állapot", onClick = {
+                    showWidgets = false; addWidget(MiniProtectionWidget::class.java)
+                })
+                FeatureRow(Icons.Filled.ViewCompact, "Kompakt · 2×1", "Állapot és két számláló", onClick = {
+                    showWidgets = false; addWidget(CompactProtectionWidget::class.java)
+                })
+                FeatureRow(Icons.Filled.Radar, "Radar · 4×2", "Átlátszó W3 elrendezés", onClick = {
+                    showWidgets = false; addWidget(ProtectionWidget::class.java)
+                })
+                FeatureRow(Icons.Filled.BarChart, "Részletes · 4×3", "Ellenőrzött, átengedett és blokkolt", onClick = {
+                    showWidgets = false; addWidget(DetailedProtectionWidget::class.java)
+                })
+            }
+        }, confirmButton = { TextButton(onClick = { showWidgets = false }) { Text("Bezárás") } })
     if (showQuick) PolishedDialog(onDismissRequest = { showQuick = false },
         title = { Text("Gyorskapcsoló") }, icon = Icons.Filled.Tune,
         text = { DetailCard {
