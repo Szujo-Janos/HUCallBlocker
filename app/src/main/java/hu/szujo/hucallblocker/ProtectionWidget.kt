@@ -41,8 +41,9 @@ class ProtectionWidget : AppWidgetProvider() {
             for (id in ids) {
                 val views = RemoteViews(context.packageName, R.layout.protection_widget)
                 views.setTextViewText(R.id.widget_status, status)
-                views.setTextViewText(R.id.widget_screened, "Ellenőrzött: ${counts.screened}")
-                views.setTextViewText(R.id.widget_blocked, "Tiltott: ${counts.blocked}")
+                views.setTextViewText(R.id.widget_screened, counts.screened.toString())
+                views.setTextViewText(R.id.widget_blocked, counts.blocked.toString())
+                views.setImageViewResource(R.id.widget_shield, if (active) R.drawable.widget_orbit_shield else R.drawable.widget_orbit_shield_idle)
                 views.setTextColor(R.id.widget_status, if (active) 0xFF14634C.toInt() else 0xFF874600.toInt())
                 views.setOnClickPendingIntent(R.id.widget_root, open)
                 manager.updateAppWidget(id, views)
