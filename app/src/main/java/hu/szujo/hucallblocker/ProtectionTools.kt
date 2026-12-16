@@ -22,7 +22,8 @@ import java.util.Locale
 internal fun ProtectionTools(
     state: ScreenState, pause: (Int) -> Unit, resume: () -> Unit,
     enableRole: () -> Unit, openFilter: () -> Unit, openOptions: () -> Unit,
-    requestNotifications: () -> Unit, requestContacts: () -> Unit
+    requestNotifications: () -> Unit, requestContacts: () -> Unit,
+    tileWidth: androidx.compose.ui.unit.Dp
 ) {
     var dialog by remember { mutableStateOf("") }
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
@@ -33,34 +34,24 @@ internal fun ProtectionTools(
             now = System.currentTimeMillis()
         }
     }
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            if (state.pauseUntil > 0) {
-                val seconds = ((state.pauseUntil - now).coerceAtLeast(0L) + 999) / 1000
-                val time = String.format(Locale.ROOT, "%02d:%02d:%02d", seconds / 3600, seconds / 60 % 60, seconds % 60)
-                HomeActionTile(Icons.Filled.PlayArrow, "Védelem folytatása", time,
-                    Modifier.weight(1f).fillMaxHeight(), resume)
-            } else if (state.active) {
-                HomeActionTile(Icons.Filled.Timer, "Szüneteltetés", "15 perc – 24 óra",
-                    Modifier.weight(1f).fillMaxHeight()) { dialog = "pause" }
-            } else if (state.roleHeld) {
-                HomeActionTile(Icons.Filled.PlayArrow, "Védelem bekapcsolása", "Korábbi szabályokkal",
-                    Modifier.weight(1f).fillMaxHeight(), resume)
-            } else {
-                HomeActionTile(Icons.Filled.Security, "Hívásvédelem", if (state.roleAvailable) "Engedélyezés" else "Nem támogatott",
-                    Modifier.weight(1f).fillMaxHeight(), if (state.roleAvailable) enableRole else null)
-            }
-            HomeActionTile(Icons.Filled.Search, "Szűrés kipróbálása", "Telefonszám ellenőrzése",
-                Modifier.weight(1f).fillMaxHeight()) { dialog = "test" }
+    val pauseTile = when {
+        state.pauseUntil > 0 -> {
+            val seconds = ((state.pauseUntil - now).coerceAtLeast(0L) + 999) / 1000
+            HoneyAction(Icons.Filled.PlayArrow, "Folytatás",
+                String.format(Locale.ROOT, "%02d:%02d:%02d", seconds / 3600, seconds / 60 % 60, seconds % 60), resume)
         }
-        Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            HomeActionTile(Icons.Filled.Assessment, "Statisztika", "Ma: ${state.statistics.today} tiltás",
-                Modifier.weight(1f).fillMaxHeight()) { dialog = "stats" }
-            HomeActionTile(Icons.Filled.VerifiedUser, "Védelmi ellenőrzés",
-                if (state.active) "Aktív védelem" else "Nem aktív",
-                Modifier.weight(1f).fillMaxHeight()) { dialog = "health" }
-        }
+        state.active -> HoneyAction(Icons.Filled.Timer, "Szüneteltetés", null) { dialog = "pause" }
+        state.roleHeld -> HoneyAction(Icons.Filled.PlayArrow, "Bekapcsolás", null, resume)
+        else -> HoneyAction(Icons.Filled.Security, "Engedélyezés", null, if (state.roleAvailable) enableRole else null)
     }
+    HoneycombMenu(tileWidth, listOf(
+        pauseTile,
+        HoneyAction(Icons.Filled.Search, "Szűrés\nkipróbálása", null) { dialog = "test" },
+        HoneyAction(Icons.Filled.Assessment, "Statisztika", null) { dialog = "stats" },
+        HoneyAction(Icons.Filled.VerifiedUser, "Védelmi\nellenőrzés", null) { dialog = "health" },
+        HoneyAction(Icons.Filled.Tune, "Szűrés", null, openFilter),
+        HoneyAction(Icons.Filled.Settings, "Opciók", null, openOptions)
+    ))
 
     when (dialog) {
         "pause" -> PolishedDialog(onDismissRequest = { dialog = "" },
