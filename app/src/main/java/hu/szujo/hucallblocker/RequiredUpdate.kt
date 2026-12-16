@@ -55,7 +55,7 @@ internal class RequiredUpdate(private val activity: ComponentActivity) {
                     if (requiredBuild > 0) message = "A frissítés ellenőrzése sikertelen. Próbáld újra."
                     return@addOnCompleteListener
                 }
-                val info = task.result
+                val info = task.result ?: return@addOnCompleteListener
                 val availability = info.updateAvailability()
                 val inProgress = availability == UpdateAvailability.DEVELOPER_TRIGGERED_UPDATE_IN_PROGRESS
                 if (inProgress || (availability == UpdateAvailability.UPDATE_AVAILABLE &&
@@ -97,7 +97,7 @@ internal class RequiredUpdate(private val activity: ComponentActivity) {
 
 @Composable
 internal fun RequiredUpdateScreen(update: RequiredUpdate) {
-    MaterialTheme {
+    MaterialTheme(colorScheme = if (androidx.compose.foundation.isSystemInDarkTheme()) darkColorScheme() else lightColorScheme()) {
         Surface(modifier = Modifier.fillMaxSize()) {
             Column(
                 modifier = Modifier.fillMaxSize().safeDrawingPadding().padding(24.dp),
