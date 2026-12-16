@@ -13,14 +13,15 @@ android {
         applicationId = "hu.szujo.hucallblocker"
         minSdk = 29
         targetSdk = 36
-        versionCode = 30
-        versionName = "1.4.5"
+        versionCode = 31
+        versionName = "1.4.6"
     }
 
     buildTypes {
         release {
             isMinifyEnabled = true
             isShrinkResources = true
+            ndk { debugSymbolLevel = "SYMBOL_TABLE" }
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
@@ -53,6 +54,7 @@ dependencies {
     implementation("androidx.compose.material3:material3")
     implementation("androidx.compose.material:material-icons-extended")
     implementation("androidx.activity:activity-compose:1.12.3")
+    implementation("androidx.lifecycle:lifecycle-runtime-compose:2.9.4")
     implementation("androidx.core:core-splashscreen:1.0.1")
     implementation("com.googlecode.libphonenumber:libphonenumber:9.0.44")
     debugImplementation("androidx.compose.ui:ui-tooling")
