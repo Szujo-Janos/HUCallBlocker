@@ -48,7 +48,8 @@ internal fun HuApp(
     requestNotifications: () -> Unit,
     openPrivateBlocking: () -> Unit,
     clearCalls: () -> Unit,
-    refresh: () -> Unit
+    refresh: () -> Unit,
+    update: RequiredUpdate
 ) {
     var page by rememberSaveable { mutableIntStateOf(0) }
     var profilePage by rememberSaveable { mutableStateOf(false) }
@@ -137,7 +138,7 @@ internal fun HuApp(
                             4 -> ProfilesScreen(refresh) { profilePage = false }
                             else -> OptionsScreen(
                                 state, enableRole, requestNotifications,
-                                openPrivateBlocking, refresh, { profilePage = true }
+                                openPrivateBlocking, refresh, { profilePage = true }, update
                             )
                         }
                     }
