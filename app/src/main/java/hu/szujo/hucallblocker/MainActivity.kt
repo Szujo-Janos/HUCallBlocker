@@ -161,10 +161,10 @@ class MainActivity : ComponentActivity() {
         val dark = resources.configuration.uiMode and
             Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
         @Suppress("DEPRECATION")
-        window.statusBarColor = if (dark) android.graphics.Color.rgb(11, 22, 28)
+        window.statusBarColor = if (dark) android.graphics.Color.rgb(32, 59, 64)
                                 else android.graphics.Color.rgb(244, 248, 247)
         @Suppress("DEPRECATION")
-        window.navigationBarColor = if (dark) android.graphics.Color.rgb(20, 35, 43)
+        window.navigationBarColor = if (dark) android.graphics.Color.rgb(54, 82, 88)
                                     else android.graphics.Color.WHITE
         WindowCompat.getInsetsController(window, window.decorView).apply {
             isAppearanceLightStatusBars = !dark
