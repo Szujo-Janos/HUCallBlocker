@@ -14,6 +14,7 @@ internal object BlockedCallStore {
     private const val KEY = "entries"
     private const val KEY_TOTAL = "total_v23"
     private const val KEY_DAYS = "days_v23"
+    private const val KEY_ALLOWED_COUNT = "allowed_count_v35"
     private const val MAX_ENTRIES = 100
 
     data class Entry(
@@ -51,6 +52,22 @@ internal object BlockedCallStore {
         }
         prefs.edit().putString(KEY, next.toString())
             .putLong(KEY_TOTAL, total).putString(KEY_DAYS, retainedDays.toString()).apply()
+    }
+
+    // Only real incoming calls successfully answered by the screening service.
+    @Synchronized
+    fun recordAllowed(context: Context) {
+        val prefs = context.getSharedPreferences(FILE, Context.MODE_PRIVATE)
+        prefs.edit().putLong(KEY_ALLOWED_COUNT, prefs.getLong(KEY_ALLOWED_COUNT, 0L) + 1L).apply()
+    }
+
+    data class WidgetCounts(val screened: Long, val blocked: Long)
+
+    @Synchronized
+    fun widgetCounts(context: Context): WidgetCounts {
+        val prefs = context.getSharedPreferences(FILE, Context.MODE_PRIVATE)
+        val blocked = prefs.getLong(KEY_TOTAL, read(context).size.toLong())
+        return WidgetCounts(blocked + prefs.getLong(KEY_ALLOWED_COUNT, 0L), blocked)
     }
 
     fun read(context: Context): List<Entry> {
@@ -121,6 +138,6 @@ internal object BlockedCallStore {
     @Synchronized
     fun clear(context: Context) {
         context.getSharedPreferences(FILE, Context.MODE_PRIVATE).edit()
-            .remove(KEY).remove(KEY_TOTAL).remove(KEY_DAYS).apply()
+            .remove(KEY).remove(KEY_TOTAL).remove(KEY_DAYS).remove(KEY_ALLOWED_COUNT).apply()
     }
 }
