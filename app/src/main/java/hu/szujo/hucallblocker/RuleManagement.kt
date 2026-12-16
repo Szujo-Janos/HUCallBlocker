@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -19,11 +20,10 @@ import kotlinx.coroutines.withContext
 import java.io.ByteArrayOutputStream
 
 @Composable
-internal fun RuleManagement(refresh: () -> Unit) {
+internal fun RuleManagement(refresh: () -> Unit, openProfiles: () -> Unit, profilesOnly: Boolean = false) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var profiles by remember { mutableStateOf(LocalRuleBackup.profiles(context)) }
-    var showProfiles by rememberSaveable { mutableStateOf(false) }
     var preset by remember { mutableStateOf<ProfilePresets.Mode?>(null) }
     var showTravel by remember { mutableStateOf(false) }
     var travelCountries by remember { mutableStateOf(emptySet<String>()) }
@@ -76,51 +76,57 @@ internal fun RuleManagement(refresh: () -> Unit) {
         }
     }
 
-    GroupHeading("Szabályok és mentések")
-    FeatureRow(Icons.Filled.Tune, "Védelmi profilok", "${profiles.size}/${LocalRuleBackup.slots.size} mentett szabálykészlet · kész profilok",
-        onClick = { showProfiles = true })
-    FeatureRow(Icons.Filled.Save, "Beállítások mentése", "Szűrési szabályok és profilok JSON-fájlba",
-        onClick = if (!busy) ({ showExport = true }) else null)
-    FeatureRow(Icons.Filled.FolderOpen, "Beállítások visszaállítása", "Korábbi mentés betöltése",
-        onClick = if (!busy) ({ importLauncher.launch(arrayOf("application/json", "text/plain", "application/octet-stream")) }) else null)
-    if (busy) LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
-
-    if (showProfiles && preset == null && !showTravel && pendingAction == null) PolishedDialog(onDismissRequest = { showProfiles = false },
-        title = { Text("Védelmi profilok") }, icon = Icons.Filled.Tune,
-        text = { Column(Modifier.fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("Kész profilok", style = MaterialTheme.typography.titleMedium)
-            ProfilePresets.Mode.entries.forEach { mode ->
-                DetailCard {
-                OutlinedButton(onClick = {
-                    if (mode == ProfilePresets.Mode.TRAVEL) {
-                        travelCountries = emptySet()
-                        showTravel = true
-                    } else preset = mode
-                }, modifier = Modifier.fillMaxWidth()) { Text(mode.label) }
-                Text(mode.description, style = MaterialTheme.typography.bodySmall)
-                }
+    if (!profilesOnly) {
+        GroupHeading("Szabályok és mentések")
+        HoneyQuickRow(listOf(
+            HoneyAction(Icons.Filled.Tune, "Védelmi\nprofilok", "${profiles.size}/${LocalRuleBackup.slots.size}", openProfiles),
+            HoneyAction(Icons.Filled.Save, "Mentés", null, if (!busy) ({ showExport = true }) else null),
+            HoneyAction(Icons.Filled.FolderOpen, "Visszaállítás", null, if (!busy) ({ importLauncher.launch(arrayOf("application/json", "text/plain", "application/octet-stream")) }) else null)
+        ))
+        if (busy) LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+    }
+    if (profilesOnly) {
+        Text("Kész profilok", style = MaterialTheme.typography.titleLarge)
+        HoneyQuickRow(ProfilePresets.Mode.entries.map { mode ->
+            val icon = when (mode) {
+                ProfilePresets.Mode.STRICT -> Icons.Filled.Security
+                ProfilePresets.Mode.TRAVEL -> Icons.Filled.Public
+                else -> Icons.Filled.Shield
             }
-            HorizontalDivider()
-            Text("Saját mentett profilok", style = MaterialTheme.typography.titleMedium)
-            Text("Mentsd el a teljes aktuális szabálykészletet valamelyik helyre, majd válts közöttük.")
-            LocalRuleBackup.slots.forEach { slot ->
-                val saved = profiles[slot]
-                DetailCard {
+            HoneyAction(icon, mode.label, null) {
+                if (mode == ProfilePresets.Mode.TRAVEL) {
+                    travelCountries = emptySet()
+                    showTravel = true
+                } else preset = mode
+            }
+        })
+        ProfilePresets.Mode.entries.forEach { mode ->
+            DetailCard {
+                Text(mode.label, style = MaterialTheme.typography.titleMedium)
+                Text(mode.description, style = MaterialTheme.typography.bodyMedium)
+            }
+        }
+        Text("Saját mentett profilok", style = MaterialTheme.typography.titleLarge)
+        LocalRuleBackup.slots.forEach { slot ->
+            val saved = profiles[slot]
+            DetailCard {
                 Text(slot, style = MaterialTheme.typography.titleMedium)
                 Text(if (saved == null) "Még nincs mentve" else "${saved.countries.size} ország · ${saved.allowed.size} engedélyezett · ${saved.blocked.size} tiltott",
                     style = MaterialTheme.typography.bodySmall)
-                TextButton(onClick = { pendingAction = slot to "save" }) { Text("Jelenlegi szabályok mentése") }
+                OutlinedButton(onClick = { pendingAction = slot to "save" }, modifier = Modifier.fillMaxWidth()) {
+                    Icon(Icons.Filled.Save, null, Modifier.size(18.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text("Jelenlegi szabályok mentése")
+                }
                 if (saved != null) {
-                    Row {
-                        TextButton(onClick = { pendingAction = slot to "load" }) { Text("Alkalmazás") }
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Button(onClick = { pendingAction = slot to "load" }, modifier = Modifier.weight(1f)) { Text("Alkalmazás") }
                         TextButton(onClick = { pendingAction = slot to "delete" }) { Text("Törlés") }
                     }
                 }
-                }
             }
-        } },
-        confirmButton = { Button(onClick = { showProfiles = false }) { Text("Bezárás") } })
+        }
+    }
     if (showTravel) {
         CountrySelector(travelCountries, { iso, allowed ->
             travelCountries = if (allowed) travelCountries + iso else travelCountries - iso
@@ -150,7 +156,7 @@ internal fun RuleManagement(refresh: () -> Unit) {
                     refresh()
                 }.isSuccess
                 preset = null
-                if (ok) showProfiles = false else presetError = true
+                if (!ok) presetError = true else message = "A profil alkalmazva."
             }) { Text("Alkalmazás") } },
             dismissButton = { TextButton(onClick = { preset = null }) { Text("Mégse") } })
     }
@@ -177,7 +183,7 @@ internal fun RuleManagement(refresh: () -> Unit) {
                     refresh()
                 }.isSuccess
                 pendingAction = null
-                if (action == "load" && ok) showProfiles = false
+                if (action == "load" && ok) message = "A profil alkalmazva."
                 if (!ok) message = "A művelet nem sikerült."
             }) { Text("Rendben") } },
             dismissButton = { TextButton(onClick = { pendingAction = null }) { Text("Mégse") } })
@@ -200,4 +206,20 @@ internal fun RuleManagement(refresh: () -> Unit) {
     }
     message?.let { PolishedDialog(onDismissRequest = { message = null }, title = { Text("Beállítások") },
         text = { Text(it) }, confirmButton = { TextButton(onClick = { message = null }) { Text("Rendben") } }) }
+}
+
+@Composable
+internal fun ProfilesScreen(refresh: () -> Unit, back: () -> Unit) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(18.dp),
+        horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally) {
+        Column(Modifier.fillMaxWidth().widthIn(max = 760.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            TextButton(onClick = back) {
+                Icon(Icons.AutoMirrored.Filled.ArrowBack, null)
+                Spacer(Modifier.width(8.dp))
+                Text("Vissza")
+            }
+            PageHeading("Védelmi profilok", "Válaszd ki vagy mentsd el a szabályaidat")
+            RuleManagement(refresh, {}, profilesOnly = true)
+        }
+    }
 }
