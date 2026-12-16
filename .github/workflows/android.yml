@@ -3,7 +3,7 @@ name: Android fordítás
 
 on:
   push:
-    branches: [main, build-32-defense-animation]
+    branches: [main, build-33-unified-ui]
   pull_request:
   workflow_dispatch:
 
@@ -56,11 +56,11 @@ jobs:
           retention-days: 7
 
       - name: Kiadási változat fordítása aláírás nélkül
-        if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/build-32-defense-animation'
+        if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/build-33-unified-ui'
         run: bash scripts/gradle-ci.sh assembleRelease bundleRelease
 
       - name: Aláíratlan kiadási APK mentése
-        if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/build-32-defense-animation'
+        if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/build-33-unified-ui'
         uses: actions/upload-artifact@v4
         with:
           name: HUCallBlocker-ALAirATLAN-kiadas
@@ -69,7 +69,7 @@ jobs:
           retention-days: 7
 
       - name: Aláíratlan alkalmazáscsomag mentése
-        if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/build-32-defense-animation'
+        if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/build-33-unified-ui'
         uses: actions/upload-artifact@v4
         with:
           name: HUCallBlocker-alairatlan-AAB
@@ -78,7 +78,7 @@ jobs:
           retention-days: 7
 
       - name: R8 visszafejtési térkép mentése
-        if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/build-32-defense-animation'
+        if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/build-33-unified-ui'
         uses: actions/upload-artifact@v4
         with:
           name: HUCallBlocker-R8-mapping
