@@ -40,7 +40,7 @@ class ProtectionWidget : AppWidgetProvider() {
             for (id in ids) {
                 val views = RemoteViews(context.packageName, R.layout.protection_widget)
                 views.setTextViewText(R.id.widget_status, status)
-                views.setTextColor(R.id.widget_status, if (active) 0xFF75E7BA.toInt() else 0xFFFFCF85.toInt())
+                views.setTextColor(R.id.widget_status, if (active) 0xFF14634C.toInt() else 0xFF874600.toInt())
                 views.setOnClickPendingIntent(R.id.widget_root, open)
                 manager.updateAppWidget(id, views)
             }
