@@ -16,11 +16,14 @@ internal object ScreeningEvaluator {
         val foreign = ForeignNumberClassifier.classify(number) ==
             ForeignNumberClassifier.Classification.FOREIGN
         val allowContacts = rules.allowContacts
+        // Névjegykeresés csak akkor szükséges, ha nélküle tényleg blokkolnánk.
+        val initial = CallRules.decide(number, true, false, allowContacts,
+            rules.countries, allowed, blocked, region)
         val checkContact = foreign && allowContacts &&
+            initial.reason == CallRules.Reason.FOREIGN &&
             (normalized == null || (normalized !in blocked && normalized !in allowed)) &&
             ContactChecker.hasPermission(context) && !number.isNullOrBlank()
         val saved = checkContact && ContactChecker.isSaved(context, number!!)
-        return Result(CallRules.decide(number, true, saved, allowContacts,
-            rules.countries, allowed, blocked, region), region)
+        return Result(if (saved) CallRules.Decision(false) else initial, region)
     }
 }

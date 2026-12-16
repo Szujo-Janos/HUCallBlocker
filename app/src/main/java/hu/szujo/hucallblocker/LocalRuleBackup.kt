@@ -22,11 +22,13 @@ internal object LocalRuleBackup {
     private fun readSet(obj: JSONObject, key: String, limit: Int): Set<String> {
         val array = obj.getJSONArray(key)
         require(array.length() <= limit)
-        return (0 until array.length()).map {
+        val values = (0 until array.length()).map {
             val value = array.get(it)
             require(value is String && value.length <= 32)
             value
-        }.toSet()
+        }
+        require(values.toSet().size == values.size)
+        return values.toSet()
     }
 
     private fun decodeRules(obj: JSONObject): RuleSnapshot {
@@ -86,7 +88,8 @@ internal object LocalRuleBackup {
     fun decode(text: String): Backup {
         require(text.toByteArray(Charsets.UTF_8).size <= MAX_BYTES)
         val obj = JSONObject(text)
-        require(obj.getString("format") == "HUCallBlocker-rules" && obj.getInt("version") in 1..2)
+        val version = obj.get("version")
+        require(obj.getString("format") == "HUCallBlocker-rules" && version is Int && version in 1..2)
         return Backup(decodeRules(obj.getJSONObject("rules")), decodeProfiles(obj.getJSONObject("profiles")))
     }
 

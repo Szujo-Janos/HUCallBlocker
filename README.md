@@ -51,3 +51,11 @@ A meglévő mentett szabályok és naplóformátum változatlanok.
 - Csempe hozzáadása alkalmazáson belül Android 13-tól; widget kihelyezése támogatott kezdőképernyőn. Régebbi vagy nem támogatott készüléken kézi útmutató.
 - A profilok előbeállításai megőrzik a saját tiltó- és engedélyezőlistákat; nem változtatják meg a védelem kapcsolóját vagy szüneteltetését.
 - A gyorskapcsoló módosításai nyitott alkalmazásban is frissülnek; a szűrés egységes szabálypillanatképet használ.
+
+## 1.4.2 – Build 27
+
+- A hívásszűrés háttérszálon fut; 3,5 másodperces belső határidő és egyszeri válasz. Időtúllépés vagy túlterhelés esetén átengedjük a hívást.
+- Felesleges névjegykeresések elkerülése, állapotfrissítések összevonása.
+- Szigorúbb mentésformátum-ellenőrzés és következetes naplózási nap.
+- Gradle gyorsítótár, átmeneti HTTP-hibáknál korlátozott újrapróbálkozás, tesztjelentés-archiválás.
+- Kiadás előtt ellenőrizendő az aláírt R8 release valódi készüléken; nincs új engedély vagy funkcióbővítés.

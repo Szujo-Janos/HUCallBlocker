@@ -103,7 +103,7 @@ private fun ScreeningPreviewDialog(state: ScreenState, dismiss: () -> Unit) {
             OutlinedTextField(value = number, onValueChange = { number = it.take(50); result = null },
                 enabled = !busy, singleLine = true, label = { Text("Telefonszám") },
                 placeholder = { Text("+36 30 123 4567") }, modifier = Modifier.fillMaxWidth())
-            Text("Nem indít hívást és nem menti a megadott számot.", style = MaterialTheme.typography.bodySmall)
+            Text("Nem indít hívást és nem menti a megadott számot. Az eredmény az alkalmazás szabályait mutatja; a telefon rendszerbeállításai ettől eltérhetnek.", style = MaterialTheme.typography.bodySmall)
             if (!state.contactsPermission) Text("Névjegyengedély nélkül a mentett névjegyek hívásait az Android nem adja át a szűrőnek.", style = MaterialTheme.typography.bodySmall)
             result?.let { HighlightMessage(it) }
         } },

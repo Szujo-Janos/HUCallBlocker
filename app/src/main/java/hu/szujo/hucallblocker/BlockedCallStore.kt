@@ -29,7 +29,7 @@ internal object BlockedCallStore {
         val previous = runCatching { JSONArray(prefs.getString(KEY, "[]")) }
             .getOrDefault(JSONArray())
         val now = System.currentTimeMillis()
-        val today = LocalDate.now()
+        val today = Instant.ofEpochMilli(now).atZone(ZoneId.systemDefault()).toLocalDate()
         val days = readDays(context, previous)
         val key = today.toString()
         days.put(key, days.optLong(key) + 1L)

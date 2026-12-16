@@ -23,6 +23,7 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+          cache: gradle
 
       - name: Android SDK 36 telepítése
         shell: bash
@@ -35,7 +36,16 @@ jobs:
           "$SDKMANAGER" "platforms;android-36" "build-tools;36.0.0"
 
       - name: Tesztek és fejlesztői APK
-        run: ./gradlew --no-daemon testDebugUnitTest testReleaseUnitTest assembleDebug
+        run: bash scripts/gradle-ci.sh testDebugUnitTest testReleaseUnitTest assembleDebug
+
+      - name: Teszteredmények archiválása
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: HUCallBlocker-teszteredmenyek
+          path: app/build/test-results/
+          if-no-files-found: warn
+          retention-days: 14
 
       - name: Fejlesztői APK mentése
         uses: actions/upload-artifact@v4
@@ -47,7 +57,7 @@ jobs:
 
       - name: Kiadási változat fordítása aláírás nélkül
         if: github.ref == 'refs/heads/main'
-        run: ./gradlew --no-daemon assembleRelease bundleRelease
+        run: bash scripts/gradle-ci.sh assembleRelease bundleRelease
 
       - name: Aláíratlan kiadási APK mentése
         if: github.ref == 'refs/heads/main'
