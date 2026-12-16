@@ -49,13 +49,17 @@ internal fun HomeScreen(state: ScreenState, enableRole: () -> Unit,
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            ProtectionBanner(state, enableRole, foreground)
+            ProtectionBanner(state, enableRole)
             Row(Modifier.fillMaxWidth().widthIn(max = 480.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 MetricStrip("Összes tiltás", state.statistics.total.toString(), Modifier.weight(1f))
                 MetricStrip("Aktív kivétel", (state.allowedCountries.size + state.allowedNumbers.size).toString(), Modifier.weight(1f))
             }
             ProtectionTools(state, pause, resume, enableRole, openFilter, openOptions,
                 requestNotifications, requestContacts, tileWidth)
+            if (state.active) {
+                val animationHeight = (maxHeight - 166.dp - tileWidth * 2.2264f).coerceIn(112.dp, 220.dp)
+                DefenseAnimationPanel(foreground, animationHeight)
+            }
         }
     }
 }
@@ -73,7 +77,7 @@ private fun MetricStrip(label: String, value: String, modifier: Modifier) {
 }
 
 @Composable
-private fun ProtectionBanner(state: ScreenState, enableRole: () -> Unit, foreground: Boolean) {
+private fun ProtectionBanner(state: ScreenState, enableRole: () -> Unit) {
     val status = when {
         !state.roleAvailable -> "NEM TÁMOGATOTT"
         !state.roleHeld -> "ENGEDÉLY SZÜKSÉGES"
@@ -85,7 +89,6 @@ private fun ProtectionBanner(state: ScreenState, enableRole: () -> Unit, foregro
         Row(Modifier.padding(10.dp), verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Box(Modifier.size(86.dp), contentAlignment = Alignment.Center) {
-                if (state.active && foreground) CallDefenseAnimation(logoSize = 48.dp, modifier = Modifier.matchParentSize())
                 Image(painterResource(R.drawable.ic_shield), "HU védelem", Modifier.size(48.dp))
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -129,5 +132,25 @@ private fun HomeWaves(active: Boolean, modifier: Modifier) {
             }
             drawPath(wave, accent.copy(alpha = if (dark) .055f else .045f))
         }
+    }
+}
+
+@Composable
+private fun DefenseAnimationPanel(foreground: Boolean, height: androidx.compose.ui.unit.Dp) {
+    val ink = MaterialTheme.colorScheme.primary
+    val logoSize = 64.dp
+    Box(Modifier.fillMaxWidth().widthIn(max = 480.dp).height(height),
+        contentAlignment = Alignment.Center) {
+        Canvas(Modifier.matchParentSize()) {
+            val center = Offset(size.width / 2f, size.height / 2f)
+            val radius = size.minDimension * .34f
+            drawCircle(ink.copy(alpha = .07f), radius, center)
+            drawCircle(ink.copy(alpha = .18f), radius,
+                center, style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.dp.toPx()))
+            drawCircle(ink.copy(alpha = .12f), radius * .75f,
+                center, style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.dp.toPx()))
+        }
+        if (foreground) CallDefenseAnimation(logoSize = logoSize, modifier = Modifier.matchParentSize())
+        Image(painterResource(R.drawable.ic_shield), "HU védelem", Modifier.size(logoSize))
     }
 }
