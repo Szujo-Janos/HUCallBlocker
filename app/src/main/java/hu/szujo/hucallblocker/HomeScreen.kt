@@ -44,7 +44,6 @@ internal fun HomeScreen(state: ScreenState, enableRole: () -> Unit,
         val tileWidth = minOf((maxWidth - 40.dp) / 2.64f, 148.dp,
             ((maxHeight - if (compact) 150.dp else 170.dp) / 2.65f).coerceAtLeast(92.dp))
         val animationHeight = (maxHeight - 166.dp - tileWidth * 2.2264f).coerceIn(112.dp, 220.dp)
-        HomeWaves(foreground, Modifier.matchParentSize())
         Column(
             Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 6.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -103,7 +102,7 @@ private fun ProtectionBanner(state: ScreenState, enableRole: () -> Unit) {
 }
 
 @Composable
-private fun HomeWaves(active: Boolean, modifier: Modifier) {
+internal fun HomeWaves(active: Boolean, modifier: Modifier) {
     val dark = isSystemInDarkTheme()
     val base = MaterialTheme.colorScheme.background
     val accent = MaterialTheme.colorScheme.primary
