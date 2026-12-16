@@ -13,8 +13,8 @@ android {
         applicationId = "hu.szujo.hucallblocker"
         minSdk = 29
         targetSdk = 36
-        versionCode = 27
-        versionName = "1.4.2"
+        versionCode = 28
+        versionName = "1.4.3"
     }
 
     buildTypes {
@@ -42,6 +42,7 @@ android {
 }
 
 dependencies {
+    implementation("com.google.android.play:app-update:2.1.0")
     val composeBom = platform("androidx.compose:compose-bom:2025.10.01")
     implementation(composeBom)
     implementation("androidx.compose.ui:ui")
