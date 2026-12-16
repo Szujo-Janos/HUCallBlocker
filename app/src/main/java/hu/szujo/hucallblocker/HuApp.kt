@@ -76,6 +76,7 @@ internal fun HuApp(
             HomeWaves(foreground, Modifier.matchParentSize())
             Scaffold(
                 containerColor = Color.Transparent,
+                contentColor = MaterialTheme.colorScheme.onBackground,
                 topBar = { TopBar(state.active, refresh) },
                 bottomBar = {
                     if (!wide) {
