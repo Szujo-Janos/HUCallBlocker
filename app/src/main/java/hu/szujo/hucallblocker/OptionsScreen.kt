@@ -27,7 +27,8 @@ internal fun OptionsScreen(
     requestNotifications: () -> Unit,
     openPrivateBlocking: () -> Unit,
     refresh: () -> Unit,
-    openProfiles: () -> Unit
+    openProfiles: () -> Unit,
+    update: RequiredUpdate
 ) {
     var showHiddenHelp by remember { mutableStateOf(false) }
     var showAbout by rememberSaveable { mutableStateOf(false) }
@@ -63,6 +64,11 @@ internal fun OptionsScreen(
             )
             RuleManagement(refresh, openProfiles)
             QuickAccessSettings()
+            GroupHeading("Frissítés")
+            FeatureRow(Icons.Filled.SystemUpdate, "Frissítések keresése", update.status,
+                onClick = if (!update.checking) ({ update.check(true) }) else null)
+            if (update.checking) LinearProgressIndicator(Modifier.fillMaxWidth())
+            if (update.message.isNotBlank()) Text(update.message, style = MaterialTheme.typography.bodySmall)
             FeatureRow(
                 Icons.Filled.Info, "Névjegy", "HU Call Blocker · ${BuildConfig.VERSION_NAME}",
                 onClick = { showAbout = true }
@@ -162,7 +168,7 @@ private fun AboutDialog(onDismiss: () -> Unit) {
                         tint = MaterialTheme.colorScheme.primary
                     )
                     Text(
-                        "Offline · nincs fiók vagy reklám",
+                        "Helyi hívásszűrés · nincs fiók vagy reklám",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
