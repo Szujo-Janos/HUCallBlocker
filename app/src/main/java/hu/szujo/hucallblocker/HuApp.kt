@@ -19,6 +19,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.delay
 
 private data class Tab(val title: String, val icon: androidx.compose.ui.graphics.vector.ImageVector)
 private val tabs = listOf(
@@ -33,6 +34,7 @@ internal fun HuApp(
     state: ScreenState,
     enableRole: () -> Unit,
     setEnabled: (Boolean) -> Unit,
+    pause: (Int) -> Unit,
     setContacts: (Boolean) -> Unit,
     requestContactsPermission: () -> Unit,
     setCountryAllowed: (String, Boolean) -> Unit,
@@ -44,6 +46,14 @@ internal fun HuApp(
     refresh: () -> Unit
 ) {
     var page by rememberSaveable { mutableIntStateOf(0) }
+    LaunchedEffect(state.pauseUntil) {
+        if (state.pauseUntil > 0) {
+            while (System.currentTimeMillis() < state.pauseUntil) {
+                delay(minOf(1000L, (state.pauseUntil - System.currentTimeMillis()).coerceAtLeast(1L)))
+            }
+            refresh()
+        }
+    }
     ShieldTheme {
         BoxWithConstraints(Modifier.fillMaxSize()) {
             val wide = maxWidth >= 600.dp
@@ -99,7 +109,8 @@ internal fun HuApp(
                         modifier = Modifier.fillMaxSize().weight(1f)
                     ) { selected ->
                         when (selected) {
-                            0 -> HomeScreen(state, enableRole)
+                            0 -> HomeScreen(state, enableRole, pause, { setEnabled(true) },
+                                { page = 1 }, { page = 3 }, requestNotifications, requestContactsPermission)
                             1 -> FilterScreen(
                                 state, setEnabled, setContacts, requestContactsPermission,
                                 setCountryAllowed, addNumber, removeNumber, openPrivateBlocking

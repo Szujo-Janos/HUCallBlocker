@@ -29,7 +29,9 @@ import java.util.Date
 import java.util.Locale
 
 @Composable
-internal fun HomeScreen(state: ScreenState, enableRole: () -> Unit) {
+internal fun HomeScreen(state: ScreenState, enableRole: () -> Unit,
+    pause: (Int) -> Unit, resume: () -> Unit, openFilter: () -> Unit,
+    openOptions: () -> Unit, requestNotifications: () -> Unit, requestContacts: () -> Unit) {
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val compact = maxHeight < 540.dp
         Column(
@@ -41,7 +43,7 @@ internal fun HomeScreen(state: ScreenState, enableRole: () -> Unit) {
             ProtectionHero(state, enableRole, compact)
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 HomeMetric(
-                    "NAPLÓZOTT TILTÁS", state.calls.size.toString(),
+                    "ÖSSZES TILTÁS", state.statistics.total.toString(),
                     Icons.Filled.CallEnd, Modifier.weight(1f)
                 )
                 HomeMetric(
@@ -50,6 +52,8 @@ internal fun HomeScreen(state: ScreenState, enableRole: () -> Unit) {
                     Icons.Filled.CheckCircle, Modifier.weight(1f)
                 )
             }
+            ProtectionTools(state, pause, resume, enableRole, openFilter, openOptions,
+                requestNotifications, requestContacts)
             GroupHeading("Védelmi áttekintés")
             val ruleTitle = if (state.enabled) "Nemzetközi számok szűrése" else "A szűrés szünetel"
             FeatureRow(

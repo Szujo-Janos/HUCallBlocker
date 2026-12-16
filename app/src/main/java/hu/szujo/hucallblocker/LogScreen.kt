@@ -127,7 +127,7 @@ internal fun LogScreen(
         AlertDialog(
             onDismissRequest = { clearDialog = false },
             title = { Text("Napló törlése?") },
-            text = { Text("Csak az alkalmazás saját naplója törlődik.") },
+            text = { Text("Az alkalmazás saját naplója és védelmi statisztikája törlődik. A telefon rendszerhívásnaplója megmarad.") },
             confirmButton = {
                 TextButton(onClick = { clear(); clearDialog = false }) { Text("Törlés") }
             },

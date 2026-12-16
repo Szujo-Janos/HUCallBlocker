@@ -32,7 +32,9 @@ internal data class ScreenState(
     val allowedNumbers: Set<String> = emptySet(),
     val blockedNumbers: Set<String> = emptySet(),
     val notifyAllowed: Boolean = false,
-    val calls: List<BlockedCallStore.Entry> = emptyList()
+    val calls: List<BlockedCallStore.Entry> = emptyList(),
+    val pauseUntil: Long = 0L,
+    val statistics: BlockedCallStore.Statistics = BlockedCallStore.Statistics()
 ) {
     val active: Boolean get() = roleAvailable && roleHeld && enabled
 }
@@ -41,7 +43,7 @@ class MainActivity : ComponentActivity() {
     private var state by mutableStateOf(ScreenState())
     private var requestedContactSetting: Boolean? = null
     private val callLogListener = SharedPreferences.OnSharedPreferenceChangeListener { _, _ ->
-        state = state.copy(calls = BlockedCallStore.read(this))
+        state = state.copy(calls = BlockedCallStore.read(this), statistics = BlockedCallStore.statistics(this))
     }
 
     private val roleLauncher = registerForActivityResult(
@@ -102,6 +104,7 @@ class MainActivity : ComponentActivity() {
                         refresh()
                         if (state.active && !state.notifyAllowed) askNotifications()
                     },
+                    pause = { minutes -> SettingsStore.pause(this, minutes); refresh() },
                     setContacts = {
                         if (it && !ContactChecker.hasPermission(this)) {
                             requestedContactSetting = it
@@ -171,6 +174,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
+        PauseAlarm.sync(this)
         refresh()
     }
 
@@ -188,7 +192,9 @@ class MainActivity : ComponentActivity() {
             allowedNumbers = SettingsStore.allowedNumbers(this),
             blockedNumbers = SettingsStore.blockedNumbers(this),
             notifyAllowed = ProtectionNotification.canNotify(this),
-            calls = BlockedCallStore.read(this)
+            calls = BlockedCallStore.read(this),
+            pauseUntil = SettingsStore.pauseUntil(this),
+            statistics = BlockedCallStore.statistics(this)
         )
     }
 

@@ -26,3 +26,11 @@ A működéshez engedélyezni kell az Android hívásszűrési szerepkörét. A 
 - Kibővített egységtesztek és CI-ben archivált R8 mapping.
 
 A meglévő mentett szabályok és naplóformátum változatlanok.
+
+## 1.3.0 – Build 23
+
+- Időzített szüneteltetés (15 perc, 1/4/24 óra), határidő alapú automatikus visszaállás.
+- Telefonszám előnézete az éles szűrő közös döntési logikájával.
+- Védelmi állapotellenőrzés és közvetlen jogosultsági műveletek.
+- Helyi összesített, napi, havi és 7 napos statisztikák; országok és ismétlődő hívók az utolsó 100 naplóbejegyzésből.
+- Nem kér új rendszerengedélyt. A háttérben az Android késleltetheti az állapotjelzés frissítését, de a következő hívásnál a határidő az irányadó.

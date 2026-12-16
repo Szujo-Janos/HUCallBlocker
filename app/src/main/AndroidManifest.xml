@@ -26,6 +26,7 @@
                 <action android:name="android.telecom.CallScreeningService" />
             </intent-filter>
         </service>
+        <receiver android:name=".PauseEndedReceiver" android:exported="false" />
         <receiver
             android:name=".BootCompletedReceiver"
             android:enabled="true"

@@ -5,6 +5,7 @@ import android.content.Context
 internal object SettingsStore {
     private const val FILE = "hucallblocker_preferences"
     private const val KEY_ENABLED = "enabled"
+    private const val KEY_PAUSE_UNTIL = "pause_until"
     private const val KEY_ALLOW_CONTACTS = "allow_contacts"
     private const val KEY_COUNTRIES = "allowed_countries"
     private const val KEY_ALLOW_NUMBERS = "allowed_numbers"
@@ -13,9 +14,28 @@ internal object SettingsStore {
 
     private fun prefs(context: Context) = context.getSharedPreferences(FILE, Context.MODE_PRIVATE)
 
-    fun enabled(context: Context): Boolean = prefs(context).getBoolean(KEY_ENABLED, true)
+    fun pauseUntil(context: Context): Long {
+        val p = prefs(context)
+        return p.getLong(KEY_PAUSE_UNTIL, 0L)
+            .takeIf { p.getBoolean(KEY_ENABLED, true) && it > System.currentTimeMillis() } ?: 0L
+    }
+
+    fun enabled(context: Context): Boolean {
+        val p = prefs(context)
+        return PauseRules.isEnabled(p.getBoolean(KEY_ENABLED, true),
+            p.getLong(KEY_PAUSE_UNTIL, 0L), System.currentTimeMillis())
+    }
+
     fun setEnabled(context: Context, value: Boolean) {
-        prefs(context).edit().putBoolean(KEY_ENABLED, value).apply()
+        prefs(context).edit().putBoolean(KEY_ENABLED, value).remove(KEY_PAUSE_UNTIL).apply()
+        PauseAlarm.sync(context)
+    }
+
+    fun pause(context: Context, minutes: Int) {
+        require(minutes in PauseRules.durations)
+        val until = System.currentTimeMillis() + minutes * 60_000L
+        prefs(context).edit().putBoolean(KEY_ENABLED, true).putLong(KEY_PAUSE_UNTIL, until).apply()
+        PauseAlarm.sync(context)
     }
 
     /** A korábban mentett beállítások továbbra is érvényesek. */
