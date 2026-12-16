@@ -1,5 +1,10 @@
 package hu.szujo.hucallblocker
 
+import androidx.activity.compose.BackHandler
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.compose.ui.graphics.Color
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
@@ -46,6 +51,17 @@ internal fun HuApp(
     refresh: () -> Unit
 ) {
     var page by rememberSaveable { mutableIntStateOf(0) }
+    var profilePage by rememberSaveable { mutableStateOf(false) }
+    val owner = LocalLifecycleOwner.current
+    var foreground by remember(owner) { mutableStateOf(owner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) }
+    DisposableEffect(owner) {
+        val observer = LifecycleEventObserver { _, _ ->
+            foreground = owner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)
+        }
+        owner.lifecycle.addObserver(observer)
+        onDispose { owner.lifecycle.removeObserver(observer) }
+    }
+    BackHandler(profilePage) { profilePage = false }
     LaunchedEffect(state.pauseUntil) {
         if (state.pauseUntil > 0) {
             while (System.currentTimeMillis() < state.pauseUntil) {
@@ -57,8 +73,9 @@ internal fun HuApp(
     ShieldTheme {
         BoxWithConstraints(Modifier.fillMaxSize()) {
             val wide = maxWidth >= 600.dp
+            HomeWaves(foreground, Modifier.matchParentSize())
             Scaffold(
-                containerColor = MaterialTheme.colorScheme.background,
+                containerColor = Color.Transparent,
                 topBar = { TopBar(state.active, refresh) },
                 bottomBar = {
                     if (!wide) {
@@ -69,7 +86,7 @@ internal fun HuApp(
                             tabs.forEachIndexed { index, tab ->
                                 NavigationBarItem(
                                     selected = page == index,
-                                    onClick = { page = index },
+                                    onClick = { profilePage = false; page = index },
                                     icon = { Icon(tab.icon, contentDescription = tab.title) },
                                     label = { Text(tab.title, fontSize = 11.sp) },
                                     alwaysShowLabel = true,
@@ -91,7 +108,7 @@ internal fun HuApp(
                             tabs.forEachIndexed { index, tab ->
                                 NavigationRailItem(
                                     selected = page == index,
-                                    onClick = { page = index },
+                                    onClick = { profilePage = false; page = index },
                                     icon = { Icon(tab.icon, contentDescription = tab.title) },
                                     label = { Text(tab.title) },
                                     alwaysShowLabel = true,
@@ -103,7 +120,7 @@ internal fun HuApp(
                         }
                     }
                     Crossfade(
-                        targetState = page,
+                        targetState = if (profilePage) 4 else page,
                         animationSpec = tween(210),
                         label = "képernyőváltás",
                         modifier = Modifier.fillMaxSize().weight(1f)
@@ -113,12 +130,13 @@ internal fun HuApp(
                                 { page = 1 }, { page = 3 }, requestNotifications, requestContactsPermission)
                             1 -> FilterScreen(
                                 state, setEnabled, setContacts, requestContactsPermission,
-                                setCountryAllowed, addNumber, removeNumber, openPrivateBlocking
+                                setCountryAllowed, addNumber, removeNumber, openPrivateBlocking, { profilePage = true }
                             )
                             2 -> LogScreen(state, clearCalls, refresh, addNumber)
+                            4 -> ProfilesScreen(refresh) { profilePage = false }
                             else -> OptionsScreen(
                                 state, enableRole, requestNotifications,
-                                openPrivateBlocking, refresh
+                                openPrivateBlocking, refresh, { profilePage = true }
                             )
                         }
                     }
