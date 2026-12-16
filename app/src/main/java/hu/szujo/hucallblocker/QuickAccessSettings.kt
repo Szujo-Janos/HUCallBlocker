@@ -48,7 +48,7 @@ internal fun QuickAccessSettings() {
             if (!requested) message = "Érintsd hosszan a kezdőképernyőt, válaszd a Widgetek menüt, majd a HU hívásvédelem widgetet."
         })
     message?.let {
-        AlertDialog(onDismissRequest = { message = null }, title = { Text("Gyors elérés") },
-            text = { Text(it) }, confirmButton = { TextButton(onClick = { message = null }) { Text("Rendben") } })
+        PolishedDialog(onDismissRequest = { message = null }, title = { Text("Gyors elérés") }, icon = Icons.Filled.Widgets,
+            text = { Text(it) }, confirmButton = { Button(onClick = { message = null }) { Text("Rendben") } })
     }
 }
