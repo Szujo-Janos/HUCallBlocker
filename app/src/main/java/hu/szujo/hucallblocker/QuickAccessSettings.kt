@@ -5,6 +5,9 @@ import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.graphics.drawable.Icon
 import android.os.Build
+import android.content.Context
+import androidx.compose.runtime.saveable.rememberSaveable
+import kotlinx.coroutines.delay
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
@@ -21,13 +24,55 @@ internal fun QuickAccessSettings() {
     var showQuick by remember { mutableStateOf(false) }
     GroupHeading("Gyors elérés")
     var showWidgets by remember { mutableStateOf(false) }
+    var pinToken by rememberSaveable { mutableStateOf<String?>(null) }
+    var pinProvider by rememberSaveable { mutableStateOf<String?>(null) }
+    var pinBefore by rememberSaveable { mutableStateOf(intArrayOf()) }
+    var manualHelp by rememberSaveable { mutableStateOf(false) }
+    val manualInstructions = "Érintsd hosszan a kezdőképernyő üres részét, válaszd a Widgetek menüt, keresd meg a HU Call Blockert, majd húzd a kívánt widgetet a kezdőképernyőre."
     val addWidget: (Class<out ProtectionWidget>) -> Unit = { provider ->
-            val requested = runCatching {
-                val manager = AppWidgetManager.getInstance(context)
-                manager.isRequestPinAppWidgetSupported &&
-                    manager.requestPinAppWidget(ComponentName(context, provider), null, null)
-            }.getOrDefault(false)
-            if (!requested) message = "Érintsd hosszan a kezdőképernyőt, válaszd a Widgetek menüt, majd a HU Call Blocker kívánt widgettípusát."
+        val manager = AppWidgetManager.getInstance(context)
+        val component = ComponentName(context, provider)
+        val token = WidgetPinning.newToken()
+        pinBefore = manager.getAppWidgetIds(component)
+        pinProvider = component.flattenToString()
+        pinToken = token
+    }
+    LaunchedEffect(pinToken) {
+        val token = pinToken ?: return@LaunchedEffect
+        val component = ComponentName.unflattenFromString(pinProvider ?: "") ?: return@LaunchedEffect
+        val prefs = context.getSharedPreferences(WidgetPinning.PREFS, Context.MODE_PRIVATE)
+        val manager = AppWidgetManager.getInstance(context)
+        // Allow the Compose dialog to close before asking the foreground launcher.
+        delay(300)
+        val alreadyRequested = prefs.getString("requested_token", null) == token
+        if (!alreadyRequested) {
+            val provider = when (component.className) {
+                MiniProtectionWidget::class.java.name -> MiniProtectionWidget::class.java
+                CompactProtectionWidget::class.java.name -> CompactProtectionWidget::class.java
+                DetailedProtectionWidget::class.java.name -> DetailedProtectionWidget::class.java
+                else -> ProtectionWidget::class.java
+            }
+            val requested = runCatching { WidgetPinning.request(context, provider, token) }.getOrDefault(false)
+            if (!requested) {
+                pinToken = null
+                manualHelp = true
+                return@LaunchedEffect
+            }
+            prefs.edit().putString("requested_token", token).apply()
+        }
+        repeat(30) {
+            val confirmed = prefs.getString("confirmed_token", null) == token ||
+                manager.getAppWidgetIds(component).any { it !in pinBefore }
+            if (confirmed) {
+                pinToken = null
+                manualHelp = false
+                message = "A widget hozzáadása sikerült."
+                return@LaunchedEffect
+            }
+            delay(1000)
+        }
+        pinToken = null
+        manualHelp = true
     }
     HoneyQuickRow(listOf(
         HoneyAction(Icons.Filled.Tune, "Gyorskapcsoló", null) { showQuick = true },
@@ -51,6 +96,23 @@ internal fun QuickAccessSettings() {
                 })
             }
         }, confirmButton = { TextButton(onClick = { showWidgets = false }) { Text("Bezárás") } })
+    if (pinToken != null) {
+        Text("A widget hozzáadásának jóváhagyása a kezdőképernyőn történik.", style = MaterialTheme.typography.bodySmall)
+        TextButton(onClick = { pinToken = null; manualHelp = true }) { Text("Kézi hozzáadás") }
+    }
+    if (manualHelp) PolishedDialog(onDismissRequest = { manualHelp = false },
+        title = { Text("Widget hozzáadása") }, icon = Icons.Filled.Widgets,
+        text = { Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text("Az automatikus hozzáadás nem kapott visszaigazolást. Ha a widget már megjelent, nincs további teendő.")
+            Text(manualInstructions)
+        } },
+        dismissButton = { TextButton(onClick = { manualHelp = false }) { Text("Bezárás") } },
+        confirmButton = { Button(onClick = {
+            manualHelp = false
+            runCatching { context.startActivity(android.content.Intent(android.content.Intent.ACTION_MAIN)
+                .addCategory(android.content.Intent.CATEGORY_HOME)
+                .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)) }
+        }) { Text("Kezdőképernyő") } })
     if (showQuick) PolishedDialog(onDismissRequest = { showQuick = false },
         title = { Text("Gyorskapcsoló") }, icon = Icons.Filled.Tune,
         text = { DetailCard {
