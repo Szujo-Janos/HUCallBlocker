@@ -13,6 +13,16 @@ Magyar nyelvű, reklámmentes hívásvédelmi alkalmazás Android 10 vagy újabb
 - Kapcsolható védelem, állapotsori jelzés és animált védelmi áttekintés.
 - Automatikus világos és sötét megjelenés az Android rendszerbeállítása alapján.
 
-A működéshez engedélyezni kell az Android hívásszűrési szerepkörét. A saját tiltólista elsőbbséget élvez. Az országfelismerés a hívószám számozási tervén alapul, nem a hívó tényleges tartózkodási helyén.
+A működéshez engedélyezni kell az Android hívásszűrési szerepkörét. A saját tiltólista az Android által átadott hívásoknál elsőbbséget élvez. Névjegyengedély nélkül a rendszer a mentett névjegyek hívásait nem adja át a szűrőnek. Az országfelismerés a hívószám számozási tervén alapul, nem a hívó tényleges tartózkodási helyén.
 
 **Fejlesztő:** Szujó János
+
+## 1.2.5 – Build 22
+
+- Kiadási R8 kód- és erőforrás-optimalizálás, obfuszkálás.
+- Egységes telefonszám-normalizálás és hibás formátumok biztonságos átengedése.
+- Pontosabb névjegyengedély-tájékoztatás és adatmentes helyi hibajelzések.
+- Automatikusan frissülő helyi napló, rövidebb kezdőanimáció.
+- Kibővített egységtesztek és CI-ben archivált R8 mapping.
+
+A meglévő mentett szabályok és naplóformátum változatlanok.

@@ -17,8 +17,9 @@ internal object ContactChecker {
         val uri = Uri.withAppendedPath(
             ContactsContract.PhoneLookup.CONTENT_FILTER_URI, Uri.encode(number)
         )
-        return context.contentResolver.query(
+        val cursor = checkNotNull(context.contentResolver.query(
             uri, arrayOf(ContactsContract.PhoneLookup._ID), null, null, null
-        )?.use { it.moveToFirst() } ?: false
+        )) { "Névjegykeresés nem érhető el" }
+        return cursor.use { it.moveToFirst() }
     }
 }

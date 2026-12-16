@@ -48,13 +48,14 @@ internal fun FilterScreen(
                 Icons.Filled.Contacts,
                 "Mentett névjegyek",
                 when {
-                    !state.contactsPermission -> "Névjegyengedély szükséges"
+                    !state.contactsPermission -> "A mentett számokat az Android átengedi"
                     state.allowContacts -> "A mentett külföldi ismerősöket átengedjük"
                     else -> "A névjegyek nem kapnak kivételt"
                 },
                 trailing = { Switch(state.allowContacts && state.contactsPermission, setContacts) }
             )
             if (!state.contactsPermission) {
+                HighlightMessage("Névjegyengedély nélkül a mentett hívásokat az Android nem adja át a szűrőnek, így a saját tiltólista sem érvényesülhet rájuk.")
                 OutlinedButton(onClick = requestContactsPermission,
                     modifier = Modifier.fillMaxWidth()) {
                     Icon(Icons.Filled.ContactPage, null, Modifier.size(18.dp))
@@ -86,7 +87,7 @@ internal fun FilterScreen(
             )
             HighlightMessage(
                 "Sorrend: saját tiltólista → saját engedélyezések → névjegyek → országkivételek. " +
-                    "A magyar számokat csak akkor tiltjuk, ha külön a tiltólistára kerültek."
+                    "Az alkalmazásnak átadott magyar számokat csak akkor tiltjuk, ha külön a tiltólistára kerültek."
             )
             Spacer(Modifier.height(4.dp))
             GroupHeading("Rendszerbeállítások")

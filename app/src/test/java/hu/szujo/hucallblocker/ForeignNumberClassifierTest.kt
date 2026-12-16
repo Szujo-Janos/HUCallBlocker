@@ -11,6 +11,7 @@ class ForeignNumberClassifierTest {
     @Test fun hungarian() {
         assertEquals(H, ForeignNumberClassifier.classify("+36 30 123 4567"))
         assertEquals(H, ForeignNumberClassifier.classify("0036-1-234-5678"))
+        assertEquals(H, ForeignNumberClassifier.classify("06301234567"))
     }
 
     @Test fun foreign() {
@@ -20,7 +21,7 @@ class ForeignNumberClassifierTest {
     }
 
     @Test fun unknownPassesThrough() {
-        for (number in listOf(null, "", "rejtett", "06301234567", "301234567", "+0", "004")) {
+        for (number in listOf(null, "", "rejtett", "301234567", "+0", "004", "+44x123456", "++49123456", "+1234567890123456", "+٤٤١٢٣٤٥٦")) {
             assertEquals(U, ForeignNumberClassifier.classify(number))
         }
     }

@@ -72,6 +72,19 @@ class CallRulesTest {
         assertFalse(decide(enabled = false, block = setOf("+447911123456")).block)
     }
 
+    @Test fun malformedForeignNumbersPassThrough() {
+        for (number in listOf("+44x123456", "++49123456", "+1234567890123456")) {
+            assertFalse(decide(number = number, region = null).block)
+        }
+    }
+
+    @Test fun formattedExplicitRulesMatchCanonicalNumber() {
+        assertTrue(decide(number = "00 49 (151) 12345678", region = "DE",
+            block = setOf("+4915112345678")).block)
+        assertFalse(decide(number = "+49 151 12345678", region = "DE",
+            allow = setOf("+4915112345678")).block)
+    }
+
     @Test fun nonInternationalNumbersAreOnlyBlockedWhenExplicit() {
         assertFalse(decide(number = "301234567", region = null).block)
         assertTrue(decide(number = "06301234567", region = null,

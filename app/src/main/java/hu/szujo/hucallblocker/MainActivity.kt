@@ -4,6 +4,7 @@ import android.Manifest
 import android.app.role.RoleManager
 import android.content.ActivityNotFoundException
 import android.content.Intent
+import android.content.SharedPreferences
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
@@ -39,6 +40,9 @@ internal data class ScreenState(
 class MainActivity : ComponentActivity() {
     private var state by mutableStateOf(ScreenState())
     private var requestedContactSetting: Boolean? = null
+    private val callLogListener = SharedPreferences.OnSharedPreferenceChangeListener { _, _ ->
+        state = state.copy(calls = BlockedCallStore.read(this))
+    }
 
     private val roleLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
@@ -99,7 +103,7 @@ class MainActivity : ComponentActivity() {
                         if (state.active && !state.notifyAllowed) askNotifications()
                     },
                     setContacts = {
-                        if (!ContactChecker.hasPermission(this)) {
+                        if (it && !ContactChecker.hasPermission(this)) {
                             requestedContactSetting = it
                             contactLauncher.launch(Manifest.permission.READ_CONTACTS)
                         } else {
@@ -155,13 +159,23 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    override fun onStart() {
+        super.onStart()
+        BlockedCallStore.observe(this, callLogListener)
+    }
+
+    override fun onStop() {
+        BlockedCallStore.stopObserving(this, callLogListener)
+        super.onStop()
+    }
+
     override fun onResume() {
         super.onResume()
         refresh()
     }
 
     private fun refresh() {
-        ProtectionNotification.sync(this)
+        runCatching { ProtectionNotification.sync(this) }
         val roles = getSystemService(RoleManager::class.java)
         val available = roles.isRoleAvailable(RoleManager.ROLE_CALL_SCREENING)
         state = ScreenState(
@@ -211,7 +225,8 @@ class MainActivity : ComponentActivity() {
                 startActivity(Intent(Settings.ACTION_SETTINGS))
             }
         } catch (_: SecurityException) {
-            startActivity(Intent(Intent.ACTION_DIAL))
+            runCatching { startActivity(Intent(Intent.ACTION_DIAL)) }
+                .onFailure { runCatching { startActivity(Intent(Settings.ACTION_SETTINGS)) } }
         }
     }
 }

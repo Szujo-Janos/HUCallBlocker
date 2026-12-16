@@ -4,8 +4,8 @@ package hu.szujo.hucallblocker
 internal object NumberRules {
     fun normalize(raw: String?): String? {
         val input = raw?.trim() ?: return null
-        if (input.any { !it.isDigit() && it !in "+ -()." }) return null
-        val compact = input.filter { it.isDigit() || it == '+' }
+        if (input.any { it !in '0'..'9' && it !in "+ -()." }) return null
+        val compact = input.filter { it in '0'..'9' || it == '+' }
         if (compact.count { it == '+' } > 1 || (compact.contains('+') && !compact.startsWith("+"))) return null
         val digits = when {
             compact.startsWith("+") -> compact.drop(1)

@@ -13,7 +13,7 @@ class NumberRulesTest {
     }
 
     @Test fun rejectsAmbiguousAndInvalidInputs() {
-        for (n in listOf("", "301234567", "+", "++49123456", "+0", "+123x456", "+1234567890123456")) {
+        for (n in listOf("", "301234567", "+", "++49123456", "+0", "+123x456", "+1234567890123456", "+٤٤١٢٣٤٥٦", "+49/15112345678")) {
             assertNull(n, NumberRules.normalize(n))
         }
     }

@@ -97,29 +97,29 @@ internal fun SplashExperience(onFinished: () -> Unit) {
 
     LaunchedEffect(Unit) {
         coroutineScope {
-            launch { ringOpacity.animateTo(1f, animationSpec = tween(620)) }
-            launch { logoOpacity.animateTo(1f, animationSpec = tween(420)) }
+            launch { ringOpacity.animateTo(1f, animationSpec = tween(300)) }
+            launch { logoOpacity.animateTo(1f, animationSpec = tween(200)) }
             launch {
                 logoScale.animateTo(
-                    1f, animationSpec = tween(730, easing = FastOutSlowInEasing)
+                    1f, animationSpec = tween(350, easing = FastOutSlowInEasing)
                 )
             }
             launch {
-                delay(340)
-                titleOpacity.animateTo(1f, animationSpec = tween(480))
+                delay(120)
+                titleOpacity.animateTo(1f, animationSpec = tween(230))
             }
             launch {
-                delay(340)
+                delay(120)
                 titleOffset.animateTo(
-                    0f, animationSpec = tween(510, easing = FastOutSlowInEasing)
+                    0f, animationSpec = tween(250, easing = FastOutSlowInEasing)
                 )
             }
             launch {
-                delay(380)
-                trackFill.animateTo(1f, animationSpec = tween(620, easing = FastOutSlowInEasing))
+                delay(140)
+                trackFill.animateTo(1f, animationSpec = tween(300, easing = FastOutSlowInEasing))
             }
-            delay(1140)
-            screenOpacity.animateTo(0f, animationSpec = tween(180))
+            delay(500)
+            screenOpacity.animateTo(0f, animationSpec = tween(120))
         }
         onFinished()
     }
