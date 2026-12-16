@@ -37,9 +37,12 @@ class ProtectionWidget : AppWidgetProvider() {
             val open = PendingIntent.getActivity(context, 2501,
                 Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+            val counts = BlockedCallStore.widgetCounts(context)
             for (id in ids) {
                 val views = RemoteViews(context.packageName, R.layout.protection_widget)
                 views.setTextViewText(R.id.widget_status, status)
+                views.setTextViewText(R.id.widget_screened, "Ellenőrzött: ${counts.screened}")
+                views.setTextViewText(R.id.widget_blocked, "Tiltott: ${counts.blocked}")
                 views.setTextColor(R.id.widget_status, if (active) 0xFF14634C.toInt() else 0xFF874600.toInt())
                 views.setOnClickPendingIntent(R.id.widget_root, open)
                 manager.updateAppWidget(id, views)
