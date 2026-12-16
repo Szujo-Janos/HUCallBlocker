@@ -8,6 +8,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -97,19 +101,26 @@ internal class RequiredUpdate(private val activity: ComponentActivity) {
 
 @Composable
 internal fun RequiredUpdateScreen(update: RequiredUpdate) {
-    MaterialTheme(colorScheme = if (androidx.compose.foundation.isSystemInDarkTheme()) darkColorScheme() else lightColorScheme()) {
+    ShieldTheme {
         Surface(modifier = Modifier.fillMaxSize()) {
             Column(
-                modifier = Modifier.fillMaxSize().safeDrawingPadding().padding(24.dp),
+                modifier = Modifier.fillMaxSize().safeDrawingPadding().verticalScroll(rememberScrollState()).padding(24.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center
             ) {
+                Icon(Icons.Filled.SystemUpdate, null, Modifier.size(56.dp), tint = MaterialTheme.colorScheme.primary)
+                Spacer(Modifier.height(16.dp))
                 Text("Frissítés szükséges", style = MaterialTheme.typography.headlineMedium, textAlign = TextAlign.Center)
                 Spacer(Modifier.height(16.dp))
                 Text("A HU Call Blocker új verziója elérhető. A folytatáshoz frissítsd az alkalmazást.", textAlign = TextAlign.Center)
                 Spacer(Modifier.height(24.dp))
-                Text("Telepített verzió: ${BuildConfig.VERSION_NAME} (Build ${BuildConfig.VERSION_CODE})")
-                Text("Elérhető kiadás: Build ${update.requiredBuild}")
+                DetailCard {
+                    Text("Telepített verzió", style = MaterialTheme.typography.labelMedium)
+                    Text("${BuildConfig.VERSION_NAME} · Build ${BuildConfig.VERSION_CODE}", style = MaterialTheme.typography.titleLarge)
+                    HorizontalDivider()
+                    Text("Elérhető kiadás", style = MaterialTheme.typography.labelMedium)
+                    Text("Build ${update.requiredBuild}", style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.primary)
+                }
                 Spacer(Modifier.height(24.dp))
                 Button(onClick = { update.check(true) }, enabled = !update.checking, modifier = Modifier.fillMaxWidth()) {
                     Text(if (update.checking) "Ellenőrzés…" else "Frissítés most")
