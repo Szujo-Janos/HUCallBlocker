@@ -65,7 +65,7 @@ internal fun LogScreen(
                         Text("Az események itt jelennek meg.",
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        OutlinedButton(onClick = refresh) { Text("Frissítés") }
+                        HoneyQuickRow(listOf(HoneyAction(Icons.Filled.Refresh, "Frissítés", null, refresh)))
                     }
                 }
             } else {
@@ -124,7 +124,7 @@ internal fun LogScreen(
         SnackbarHost(messages, modifier = Modifier.align(Alignment.BottomCenter))
     }
     if (clearDialog) {
-        AlertDialog(
+        PolishedDialog(
             onDismissRequest = { clearDialog = false },
             title = { Text("Napló törlése?") },
             text = { Text("Az alkalmazás saját naplója és védelmi statisztikája törlődik. A telefon rendszerhívásnaplója megmarad.") },
