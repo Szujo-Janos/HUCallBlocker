@@ -54,11 +54,11 @@ internal fun ProtectionTools(
         onClick = { dialog = "health" })
 
     when (dialog) {
-        "pause" -> AlertDialog(onDismissRequest = { dialog = "" },
-            title = { Text("Meddig szüneteljen a védelem?") },
+        "pause" -> PolishedDialog(onDismissRequest = { dialog = "" },
+            title = { Text("Védelem szüneteltetése") }, icon = Icons.Filled.Timer,
             text = { Column {
                 listOf(15 to "15 perc", 60 to "1 óra", 240 to "4 óra", 1440 to "24 óra").forEach { (minutes, label) ->
-                    TextButton(onClick = { dialog = ""; pause(minutes) }, modifier = Modifier.fillMaxWidth()) { Text(label) }
+                    OutlinedButton(onClick = { dialog = ""; pause(minutes) }, modifier = Modifier.fillMaxWidth()) { Icon(Icons.Filled.Timer, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text(label) }
                 }
                 Text("A határidő után a korábbi szabályok automatikusan érvényesülnek.",
                     style = MaterialTheme.typography.bodySmall)
@@ -66,9 +66,9 @@ internal fun ProtectionTools(
             confirmButton = { TextButton(onClick = { dialog = "" }) { Text("Mégse") } })
         "test" -> ScreeningPreviewDialog(state) { dialog = "" }
         "stats" -> StatisticsDialog(state) { dialog = "" }
-        "health" -> AlertDialog(onDismissRequest = { dialog = "" },
-            title = { Text("Védelmi ellenőrzés") },
-            text = { Column(Modifier.heightIn(max = 440.dp).verticalScroll(rememberScrollState()),
+        "health" -> PolishedDialog(onDismissRequest = { dialog = "" },
+            title = { Text("Védelmi ellenőrzés") }, icon = Icons.Filled.VerifiedUser,
+            text = { Column(Modifier.fillMaxWidth(),
                 verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 FeatureRow(Icons.Filled.Security, "Hívásszűrés",
                     if (state.roleHeld) "Engedélyezve" else if (state.roleAvailable) "Engedély szükséges" else "Nem támogatott",
@@ -86,7 +86,7 @@ internal fun ProtectionTools(
                     "${state.blockedNumbers.size} tiltott szám · ${state.allowedNumbers.size} engedélyezett szám · ${state.allowedCountries.size} ország",
                     onClick = { dialog = ""; openFilter() })
             } },
-            confirmButton = { TextButton(onClick = { dialog = "" }) { Text("Bezárás") } })
+            confirmButton = { Button(onClick = { dialog = "" }) { Text("Bezárás") } })
     }
 }
 
@@ -97,8 +97,8 @@ private fun ScreeningPreviewDialog(state: ScreenState, dismiss: () -> Unit) {
     var number by remember { mutableStateOf("") }
     var result by remember { mutableStateOf<String?>(null) }
     var busy by remember { mutableStateOf(false) }
-    AlertDialog(onDismissRequest = dismiss, title = { Text("Szűrés kipróbálása") },
-        text = { Column(Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState()),
+    PolishedDialog(onDismissRequest = dismiss, title = { Text("Szűrés kipróbálása") }, icon = Icons.Filled.Search,
+        text = { Column(Modifier.fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(10.dp)) {
             OutlinedTextField(value = number, onValueChange = { number = it.take(50); result = null },
                 enabled = !busy, singleLine = true, label = { Text("Telefonszám") },
@@ -143,28 +143,60 @@ private fun StatisticsDialog(state: ScreenState, dismiss: () -> Unit) {
         state.calls.groupingBy { NumberRules.normalize(it.number) ?: it.number }.eachCount()
             .entries.filter { it.value > 1 }.sortedByDescending { it.value }.take(5)
     }
-    AlertDialog(onDismissRequest = dismiss, title = { Text("Védelmi statisztika") },
-        text = { Column(Modifier.heightIn(max = 460.dp).verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("Összes tiltás: ${stats.total}", style = MaterialTheme.typography.headlineSmall)
-            Text("Ma: ${stats.today} · Ebben a hónapban: ${stats.month}")
-            Text("Utolsó 7 nap", style = MaterialTheme.typography.titleMedium)
-            stats.week.forEach { (day, count) ->
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text(LocalDate.parse(day).format(DateTimeFormatter.ofPattern("MM. dd.")))
-                    Text(count.toString())
+    PolishedDialog(onDismissRequest = dismiss, title = { Text("Védelmi statisztika") }, icon = Icons.Filled.Assessment,
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Surface(Modifier.fillMaxWidth(), shape = androidx.compose.foundation.shape.RoundedCornerShape(20.dp),
+                    color = MaterialTheme.colorScheme.primaryContainer, contentColor = MaterialTheme.colorScheme.onPrimaryContainer) {
+                    Column(Modifier.padding(18.dp)) {
+                        Text("Összes tiltás", style = MaterialTheme.typography.labelLarge)
+                        Text(stats.total.toString(), style = MaterialTheme.typography.displaySmall,
+                            fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
+                    }
                 }
-                LinearProgressIndicator(progress = { (count.toDouble() / max).toFloat().coerceIn(0f, 1f) },
-                    modifier = Modifier.fillMaxWidth())
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    listOf("Ma" to stats.today, "Ebben a hónapban" to stats.month).forEach { (label, value) ->
+                        Surface(Modifier.weight(1f), shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp),
+                            color = MaterialTheme.colorScheme.surfaceContainer) {
+                            Column(Modifier.padding(12.dp)) {
+                                Text(value.toString(), style = MaterialTheme.typography.headlineSmall)
+                                Text(label, style = MaterialTheme.typography.labelMedium)
+                            }
+                        }
+                    }
+                }
+                DetailCard {
+                    Text("Utolsó 7 nap", style = MaterialTheme.typography.titleMedium)
+                    if (stats.week.all { it.second == 0L }) {
+                        Text("Az elmúlt 7 napban nem volt tiltás.", style = MaterialTheme.typography.bodyMedium)
+                    } else {
+                        stats.week.forEach { (day, count) ->
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                                Text(LocalDate.parse(day).format(DateTimeFormatter.ofPattern("MM. dd.")))
+                                Text(count.toString(), fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
+                            }
+                            if (count > 0) LinearProgressIndicator(
+                                progress = { (count.toDouble() / max).toFloat().coerceIn(0f, 1f) },
+                                modifier = Modifier.fillMaxWidth().height(8.dp))
+                        }
+                    }
+                }
+                DetailCard {
+                    Text("Leggyakoribb országok", style = MaterialTheme.typography.titleMedium)
+                    if (countries.isEmpty()) Text("Még nincs naplózott tiltás.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    countries.forEach { Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                        Text(it.key, Modifier.weight(1f)); Text(it.value.toString())
+                    } }
+                }
+                DetailCard {
+                    Text("Ismétlődő hívók", style = MaterialTheme.typography.titleMedium)
+                    if (repeated.isEmpty()) Text("Nincs ismétlődő hívó a naplóban.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    repeated.forEach { Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                        Text(it.key, Modifier.weight(1f)); Text(it.value.toString())
+                    } }
+                }
+                Text("Az összesített számláló a frissítéskor megmaradt naplóból indul. Az országok és az ismétlődő hívók az utolsó 100 bejegyzésből számolódnak. A napló törlése a statisztikát is törli.",
+                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            Text("Leggyakoribb országok", style = MaterialTheme.typography.titleMedium)
-            if (countries.isEmpty()) Text("Még nincs naplózott tiltás.")
-            countries.forEach { Text("${it.key}: ${it.value}") }
-            Text("Ismétlődő hívók", style = MaterialTheme.typography.titleMedium)
-            if (repeated.isEmpty()) Text("Nincs ismétlődő hívó a naplóban.")
-            repeated.forEach { Text("${it.key}: ${it.value}") }
-            Text("Az összesített számláló a frissítéskor megmaradt naplóból indul. Az országok és az ismétlődő hívók az utolsó 100 bejegyzésből számolódnak. A napló törlése a statisztikát is törli.",
-                style = MaterialTheme.typography.bodySmall)
-        } },
-        confirmButton = { TextButton(onClick = dismiss) { Text("Bezárás") } })
+        }, confirmButton = { Button(onClick = dismiss, modifier = Modifier.fillMaxWidth()) { Text("Bezárás") } })
 }
