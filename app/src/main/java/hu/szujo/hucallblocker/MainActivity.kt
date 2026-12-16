@@ -40,7 +40,7 @@ internal data class ScreenState(
 }
 
 class MainActivity : ComponentActivity() {
-    private val requiredUpdate = RequiredUpdate(this)
+    private lateinit var requiredUpdate: RequiredUpdate
     private var state by mutableStateOf(ScreenState())
     private var requestedContactSetting: Boolean? = null
     private val refreshHandler = android.os.Handler(android.os.Looper.getMainLooper())
@@ -75,6 +75,7 @@ class MainActivity : ComponentActivity() {
         val splash = installSplashScreen()
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
+        requiredUpdate = RequiredUpdate(this)
 
         // A rendszer natív splash-e azonos színű, mint a Compose intró.
         // Így nincs fehér villanás a két animáció között.
