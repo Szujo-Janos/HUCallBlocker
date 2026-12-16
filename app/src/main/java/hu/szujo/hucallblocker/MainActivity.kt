@@ -144,7 +144,8 @@ class MainActivity : ComponentActivity() {
                     requestNotifications = ::askNotifications,
                     openPrivateBlocking = ::openPrivateBlocking,
                     clearCalls = { BlockedCallStore.clear(this); refresh() },
-                    refresh = ::refresh
+                    refresh = ::refresh,
+                    update = requiredUpdate
                 )
             }
         }
@@ -188,7 +189,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
-        requiredUpdate.check()
+        requiredUpdate.onResume()
         PauseAlarm.sync(this)
         refresh()
     }
