@@ -1,6 +1,7 @@
 package hu.szujo.hucallblocker
 
 import android.content.Context
+import android.content.SharedPreferences
 
 internal object SettingsStore {
     private const val FILE = "hucallblocker_preferences"
@@ -13,6 +14,13 @@ internal object SettingsStore {
     private const val MAX_RULES = 250
 
     private fun prefs(context: Context) = context.getSharedPreferences(FILE, Context.MODE_PRIVATE)
+
+    fun observe(context: Context, listener: SharedPreferences.OnSharedPreferenceChangeListener) {
+        prefs(context).registerOnSharedPreferenceChangeListener(listener)
+    }
+    fun stopObserving(context: Context, listener: SharedPreferences.OnSharedPreferenceChangeListener) {
+        prefs(context).unregisterOnSharedPreferenceChangeListener(listener)
+    }
 
     fun pauseUntil(context: Context): Long {
         val p = prefs(context)
@@ -38,6 +46,7 @@ internal object SettingsStore {
         PauseAlarm.sync(context)
     }
 
+    @Synchronized
     fun snapshot(context: Context): RuleSnapshot = RuleSnapshot(
         allowContacts(context), allowedCountries(context), allowedNumbers(context), blockedNumbers(context))
 
@@ -54,6 +63,7 @@ internal object SettingsStore {
 
     /** A korábban mentett beállítások továbbra is érvényesek. */
     fun allowContacts(context: Context): Boolean = prefs(context).getBoolean(KEY_ALLOW_CONTACTS, true)
+    @Synchronized
     fun setAllowContacts(context: Context, value: Boolean) {
         prefs(context).edit().putBoolean(KEY_ALLOW_CONTACTS, value).apply()
     }

@@ -9,6 +9,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
@@ -22,7 +23,11 @@ internal fun RuleManagement(refresh: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var profiles by remember { mutableStateOf(LocalRuleBackup.profiles(context)) }
-    var showProfiles by remember { mutableStateOf(false) }
+    var showProfiles by rememberSaveable { mutableStateOf(false) }
+    var preset by remember { mutableStateOf<ProfilePresets.Mode?>(null) }
+    var showTravel by remember { mutableStateOf(false) }
+    var travelCountries by remember { mutableStateOf(emptySet<String>()) }
+    var presetError by remember { mutableStateOf(false) }
     var showExport by remember { mutableStateOf(false) }
     var pendingAction by remember { mutableStateOf<Pair<String, String>?>(null) }
     var backup by remember { mutableStateOf<LocalRuleBackup.Backup?>(null) }
@@ -72,7 +77,7 @@ internal fun RuleManagement(refresh: () -> Unit) {
     }
 
     GroupHeading("Szabályok és mentések")
-    FeatureRow(Icons.Filled.Tune, "Védelmi profilok", "${profiles.size}/3 mentett szabálykészlet",
+    FeatureRow(Icons.Filled.Tune, "Védelmi profilok", "${profiles.size}/${LocalRuleBackup.slots.size} mentett szabálykészlet · kész profilok",
         onClick = { showProfiles = true })
     FeatureRow(Icons.Filled.Save, "Beállítások mentése", "Szűrési szabályok és profilok JSON-fájlba",
         onClick = if (!busy) ({ showExport = true }) else null)
@@ -80,11 +85,23 @@ internal fun RuleManagement(refresh: () -> Unit) {
         onClick = if (!busy) ({ importLauncher.launch(arrayOf("application/json", "text/plain", "application/octet-stream")) }) else null)
     if (busy) LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
 
-    if (showProfiles) AlertDialog(onDismissRequest = { showProfiles = false },
+    if (showProfiles && preset == null && !showTravel && pendingAction == null) AlertDialog(onDismissRequest = { showProfiles = false },
         title = { Text("Védelmi profilok") },
         text = { Column(Modifier.heightIn(max = 440.dp).verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("Mentsd el az aktuális szűrési szabályokat valamelyik profilba, majd válts közöttük. A nevek csak címkék, a szabályokat te állítod be.")
+            Text("Kész profilok", style = MaterialTheme.typography.titleMedium)
+            ProfilePresets.Mode.entries.forEach { mode ->
+                TextButton(onClick = {
+                    if (mode == ProfilePresets.Mode.TRAVEL) {
+                        travelCountries = emptySet()
+                        showTravel = true
+                    } else preset = mode
+                }, modifier = Modifier.fillMaxWidth()) { Text(mode.label) }
+                Text(mode.description, style = MaterialTheme.typography.bodySmall)
+            }
+            HorizontalDivider()
+            Text("Saját mentett profilok", style = MaterialTheme.typography.titleMedium)
+            Text("Mentsd el a teljes aktuális szabálykészletet valamelyik helyre, majd válts közöttük.")
             LocalRuleBackup.slots.forEach { slot ->
                 val saved = profiles[slot]
                 Text(slot, style = MaterialTheme.typography.titleMedium)
@@ -101,6 +118,43 @@ internal fun RuleManagement(refresh: () -> Unit) {
             }
         } },
         confirmButton = { TextButton(onClick = { showProfiles = false }) { Text("Bezárás") } })
+    if (showTravel) {
+        CountrySelector(travelCountries, { iso, allowed ->
+            travelCountries = if (allowed) travelCountries + iso else travelCountries - iso
+        }) {
+            showTravel = false
+            if (travelCountries.isNotEmpty()) preset = ProfilePresets.Mode.TRAVEL
+        }
+    }
+    preset?.let { mode ->
+        val selection = if (mode == ProfilePresets.Mode.TRAVEL)
+            "\nKiválasztott országok: " + travelCountries.sorted().joinToString(", ") { CountryDialing.name(it) ?: it }
+        else ""
+        AlertDialog(onDismissRequest = { preset = null },
+            title = { Text("${mode.label} profil alkalmazása?") },
+            text = { Column(Modifier.heightIn(max = 380.dp).verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(mode.description + selection)
+                Text("A védelem kapcsolója, az időzített szünet és a saját mentett profilok nem változnak.")
+                if (mode == ProfilePresets.Mode.STRICT && !ContactChecker.hasPermission(context)) {
+                    HighlightMessage("Névjegyengedély nélkül a mentett névjegyek hívásai nem jutnak el a szűrőhöz.")
+                }
+            } },
+            confirmButton = { Button(onClick = {
+                val ok = runCatching {
+                    val current = SettingsStore.snapshot(context)
+                    SettingsStore.restoreRules(context, ProfilePresets.build(mode, current, travelCountries))
+                    refresh()
+                }.isSuccess
+                preset = null
+                if (ok) showProfiles = false else presetError = true
+            }) { Text("Alkalmazás") } },
+            dismissButton = { TextButton(onClick = { preset = null }) { Text("Mégse") } })
+    }
+    if (presetError) AlertDialog(onDismissRequest = { presetError = false },
+        title = { Text("A profil nem alkalmazható") },
+        text = { Text("A szabályok ellenőrzése sikertelen.") },
+        confirmButton = { TextButton(onClick = { presetError = false }) { Text("Rendben") } })
     pendingAction?.let { (slot, action) ->
         AlertDialog(onDismissRequest = { pendingAction = null },
             title = { Text(when (action) { "save" -> "Profil mentése"; "load" -> "Profil alkalmazása"; else -> "Profil törlése" }) },

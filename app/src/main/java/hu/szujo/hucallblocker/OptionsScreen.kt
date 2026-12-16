@@ -60,8 +60,7 @@ internal fun OptionsScreen(
                 onClick = { showHiddenHelp = true }
             )
             RuleManagement(refresh)
-            GroupHeading("Gyors elérés")
-            HighlightMessage("A telefon gyorsbeállításainál a szerkesztés gombbal add hozzá a HU Call Blocker csempét. A kezdőképernyő hosszan érintésével a Widgetek menüben helyezhető el a védelmi állapot.")
+            QuickAccessSettings()
             FeatureRow(
                 Icons.Filled.Info, "Névjegy", "HU Call Blocker · ${BuildConfig.VERSION_NAME}",
                 onClick = { showAbout = true }

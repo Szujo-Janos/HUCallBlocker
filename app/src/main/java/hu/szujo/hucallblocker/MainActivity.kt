@@ -42,6 +42,9 @@ internal data class ScreenState(
 class MainActivity : ComponentActivity() {
     private var state by mutableStateOf(ScreenState())
     private var requestedContactSetting: Boolean? = null
+    private val settingsListener = SharedPreferences.OnSharedPreferenceChangeListener { _, _ ->
+        refresh()
+    }
     private val callLogListener = SharedPreferences.OnSharedPreferenceChangeListener { _, _ ->
         state = state.copy(calls = BlockedCallStore.read(this), statistics = BlockedCallStore.statistics(this))
     }
@@ -165,10 +168,12 @@ class MainActivity : ComponentActivity() {
     override fun onStart() {
         super.onStart()
         BlockedCallStore.observe(this, callLogListener)
+        SettingsStore.observe(this, settingsListener)
     }
 
     override fun onStop() {
         BlockedCallStore.stopObserving(this, callLogListener)
+        SettingsStore.stopObserving(this, settingsListener)
         super.onStop()
     }
 

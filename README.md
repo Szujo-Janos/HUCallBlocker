@@ -43,3 +43,11 @@ A meglévő mentett szabályok és naplóformátum változatlanok.
 - Kezdőképernyős állapotwidget, érintésre megnyitja az alkalmazást.
 - A profil és a mentés visszaállítása nem változtatja a védelem kapcsolóját vagy a szünet határidejét. A fájl nem titkosított.
 - A Build 24 tervezett funkciói ebben a kiadásban szerepelnek; a 24-es buildszám kimaradt.
+
+## 1.4.1 – Build 26
+
+- A 24-es terv befejezése: valódi, megerősítéssel alkalmazható normál, szigorú és utazási előbeállítás, kereshető utazási országválasztással.
+- Négy saját mentési hely (Normál, Szigorú, Utazás, Egyéni); a korábbi profilok megmaradnak. A 2-es mentésformátum a 26-os buildben olvassa az 1-es mentéseket is, a korábbi app nem olvassa a 2-es formátumot.
+- Csempe hozzáadása alkalmazáson belül Android 13-tól; widget kihelyezése támogatott kezdőképernyőn. Régebbi vagy nem támogatott készüléken kézi útmutató.
+- A profilok előbeállításai megőrzik a saját tiltó- és engedélyezőlistákat; nem változtatják meg a védelem kapcsolóját vagy szüneteltetését.
+- A gyorskapcsoló módosításai nyitott alkalmazásban is frissülnek; a szűrés egységes szabálypillanatképet használ.

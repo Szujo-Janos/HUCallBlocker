@@ -7,7 +7,7 @@ import org.json.JSONObject
 /** Csak szűrési szabályok és mentett profilok; a napló és az aktív állapot nem kerül a fájlba. */
 internal object LocalRuleBackup {
     const val MAX_BYTES = 131072
-    val slots = listOf("Normál", "Szigorú", "Utazás")
+    val slots = listOf("Normál", "Szigorú", "Utazás", "Egyéni")
     private const val FILE = "saved_profiles"
     private const val KEY = "profiles"
 
@@ -78,7 +78,7 @@ internal object LocalRuleBackup {
 
     fun encode(context: Context): String = JSONObject()
         .put("format", "HUCallBlocker-rules")
-        .put("version", 1)
+        .put("version", 2)
         .put("rules", encodeRules(SettingsStore.snapshot(context)))
         .put("profiles", encodeProfiles(profiles(context)))
         .toString(2)
@@ -86,7 +86,7 @@ internal object LocalRuleBackup {
     fun decode(text: String): Backup {
         require(text.toByteArray(Charsets.UTF_8).size <= MAX_BYTES)
         val obj = JSONObject(text)
-        require(obj.getString("format") == "HUCallBlocker-rules" && obj.getInt("version") == 1)
+        require(obj.getString("format") == "HUCallBlocker-rules" && obj.getInt("version") in 1..2)
         return Backup(decodeRules(obj.getJSONObject("rules")), decodeProfiles(obj.getJSONObject("profiles")))
     }
 

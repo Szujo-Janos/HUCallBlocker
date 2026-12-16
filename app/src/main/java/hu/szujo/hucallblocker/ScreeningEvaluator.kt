@@ -8,18 +8,19 @@ internal object ScreeningEvaluator {
 
     fun evaluate(context: Context, number: String?): Result {
         if (!SettingsStore.enabled(context)) return Result(CallRules.Decision(false), null)
-        val allowed = SettingsStore.allowedNumbers(context)
-        val blocked = SettingsStore.blockedNumbers(context)
+        val rules = SettingsStore.snapshot(context)
+        val allowed = rules.allowed
+        val blocked = rules.blocked
         val region = CountryDialing.region(number)
         val normalized = NumberRules.normalize(number)
         val foreign = ForeignNumberClassifier.classify(number) ==
             ForeignNumberClassifier.Classification.FOREIGN
-        val allowContacts = SettingsStore.allowContacts(context)
+        val allowContacts = rules.allowContacts
         val checkContact = foreign && allowContacts &&
             (normalized == null || (normalized !in blocked && normalized !in allowed)) &&
             ContactChecker.hasPermission(context) && !number.isNullOrBlank()
         val saved = checkContact && ContactChecker.isSaved(context, number!!)
         return Result(CallRules.decide(number, true, saved, allowContacts,
-            SettingsStore.allowedCountries(context), allowed, blocked, region), region)
+            rules.countries, allowed, blocked, region), region)
     }
 }
