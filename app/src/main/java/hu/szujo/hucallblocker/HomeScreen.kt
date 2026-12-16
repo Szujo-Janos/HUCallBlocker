@@ -43,6 +43,7 @@ internal fun HomeScreen(state: ScreenState, enableRole: () -> Unit,
         val compact = maxHeight < 580.dp
         val tileWidth = minOf((maxWidth - 40.dp) / 2.64f, 148.dp,
             ((maxHeight - if (compact) 150.dp else 170.dp) / 2.65f).coerceAtLeast(92.dp))
+        val animationHeight = (maxHeight - 166.dp - tileWidth * 2.2264f).coerceIn(112.dp, 220.dp)
         HomeWaves(foreground, Modifier.matchParentSize())
         Column(
             Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 6.dp),
@@ -57,7 +58,6 @@ internal fun HomeScreen(state: ScreenState, enableRole: () -> Unit,
             ProtectionTools(state, pause, resume, enableRole, openFilter, openOptions,
                 requestNotifications, requestContacts, tileWidth)
             if (state.active) {
-                val animationHeight = (maxHeight - 166.dp - tileWidth * 2.2264f).coerceIn(112.dp, 220.dp)
                 DefenseAnimationPanel(foreground, animationHeight)
             }
         }
