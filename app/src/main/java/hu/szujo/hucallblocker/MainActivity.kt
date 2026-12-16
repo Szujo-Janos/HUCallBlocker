@@ -40,6 +40,7 @@ internal data class ScreenState(
 }
 
 class MainActivity : ComponentActivity() {
+    private val requiredUpdate = RequiredUpdate(this)
     private var state by mutableStateOf(ScreenState())
     private var requestedContactSetting: Boolean? = null
     private val refreshHandler = android.os.Handler(android.os.Looper.getMainLooper())
@@ -93,11 +94,13 @@ class MainActivity : ComponentActivity() {
             }
 
             val dark = isSystemInDarkTheme()
-            LaunchedEffect(showIntro, dark) {
-                if (!showIntro) setMainBars()
+            LaunchedEffect(showIntro, dark, requiredUpdate.requiredBuild) {
+                if (!showIntro || requiredUpdate.requiredBuild > 0) setMainBars()
             }
 
-            if (showIntro) {
+            if (requiredUpdate.requiredBuild > 0) {
+                RequiredUpdateScreen(requiredUpdate)
+            } else if (showIntro) {
                 SplashExperience(
                     onFinished = { showIntro = false }
                 )
@@ -178,11 +181,13 @@ class MainActivity : ComponentActivity() {
         BlockedCallStore.stopObserving(this, callLogListener)
         SettingsStore.stopObserving(this, settingsListener)
         refreshHandler.removeCallbacks(refreshTask)
+        requiredUpdate.onStop()
         super.onStop()
     }
 
     override fun onResume() {
         super.onResume()
+        requiredUpdate.check()
         PauseAlarm.sync(this)
         refresh()
     }
