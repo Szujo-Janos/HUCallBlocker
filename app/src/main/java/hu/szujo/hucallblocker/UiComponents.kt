@@ -30,7 +30,7 @@ internal fun PageHeading(title: String, caption: String) {
 @Composable
 internal fun GroupHeading(title: String, caption: String? = null) {
     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        Text(title, style = MaterialTheme.typography.titleLarge)
+        Text(title, style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onBackground)
         if (caption != null) Text(caption, style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
@@ -63,8 +63,9 @@ internal fun FeatureRow(
         ),
         shape = tileShape,
         color = MaterialTheme.colorScheme.surface,
+        contentColor = MaterialTheme.colorScheme.onSurface,
         tonalElevation = 1.dp,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.11f))
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.35f))
     ) {
         Row(
             Modifier.padding(horizontal = 17.dp, vertical = 16.dp),
@@ -97,7 +98,7 @@ internal fun FeatureRow(
 
 @Composable
 internal fun HighlightMessage(text: String) {
-    Surface(color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
+    Surface(color = MaterialTheme.colorScheme.surfaceVariant,
         shape = RoundedCornerShape(18.dp), modifier = Modifier.fillMaxWidth()) {
         Text(text, Modifier.padding(15.dp), style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant)
