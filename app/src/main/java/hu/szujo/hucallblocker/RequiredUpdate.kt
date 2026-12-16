@@ -2,6 +2,13 @@ package hu.szujo.hucallblocker
 
 import android.content.Intent
 import android.net.Uri
+import android.os.Handler
+import android.os.Looper
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import androidx.activity.ComponentActivity
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.getValue
@@ -26,15 +33,34 @@ import com.google.android.play.core.install.model.UpdateAvailability
 internal class RequiredUpdate(private val activity: ComponentActivity) {
     private val manager by lazy { AppUpdateManagerFactory.create(activity) }
     private val prefs = activity.getSharedPreferences("required_update", 0)
-    var requiredBuild by mutableStateOf(prefs.getInt("build", 0).takeIf { it > BuildConfig.VERSION_CODE } ?: 0)
+    private var remoteMinimum = prefs.getInt("remote_minimum", 0)
+    private var playAvailable = prefs.getInt("build", 0)
+    var requiredBuild by mutableStateOf(requiredVersion(BuildConfig.VERSION_CODE, remoteMinimum, playAvailable))
         private set
     var checking by mutableStateOf(false)
         private set
+    private var remoteChecking = false
+    private var playChecking = false
     private var launching = false
     private var automaticAttempted = false
+    private var generation = 0
+    private val handler = Handler(Looper.getMainLooper())
+    private val retry = object : Runnable {
+        override fun run() {
+            if (activity.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
+                check()
+                handler.postDelayed(this, 60000L)
+            }
+        }
+    }
     var message by mutableStateOf("")
         private set
-
+    var status by mutableStateOf("Még nincs ellenőrizve")
+        private set
+    private fun updateChecking() { checking = remoteChecking || playChecking }
+    private fun recompute() {
+        requiredBuild = requiredVersion(BuildConfig.VERSION_CODE, remoteMinimum, playAvailable)
+    }
     private val launcher = activity.registerForActivityResult(
         ActivityResultContracts.StartIntentSenderForResult()
     ) {
@@ -43,20 +69,47 @@ internal class RequiredUpdate(private val activity: ComponentActivity) {
         check()
     }
 
-    private fun rememberBuild(build: Int) {
-        requiredBuild = build
-        prefs.edit().putInt("build", build).apply()
+    fun onResume() {
+        handler.removeCallbacks(retry)
+        check()
+        handler.postDelayed(retry, 60000L)
     }
 
     fun check(manual: Boolean = false) {
-        if (checking || launching || activity.isFinishing || activity.isDestroyed) return
-        checking = true
-        message = ""
+        if (activity.isFinishing || activity.isDestroyed) return
+        val current = generation
+        if (!remoteChecking) {
+            remoteChecking = true
+            updateChecking()
+            activity.lifecycleScope.launch {
+                val result = withContext(Dispatchers.IO) { runCatching { UpdatePolicy.fetch() } }
+                if (current != generation) return@launch
+                remoteChecking = false
+                result.onSuccess { policy ->
+                    remoteMinimum = policy.minimum
+                    prefs.edit().putInt("remote_minimum", remoteMinimum).apply()
+                    recompute()
+                    status = if (requiredBuild > 0) "Frissítés szükséges"
+                        else if (policy.latest > BuildConfig.VERSION_CODE) "Új kiadás előkészítés alatt"
+                        else "A verzió naprakész"
+                }.onFailure {
+                    status = "A saját verzióellenőrzés nem elérhető; korábbi adatok használata."
+                }
+                updateChecking()
+                if (manual && requiredBuild > 0 && !launching && !playChecking) openStore()
+            }
+        }
+        if (playChecking || launching) return
+        playChecking = true
+        updateChecking()
         try {
             manager.appUpdateInfo.addOnCompleteListener(activity) { task ->
-                checking = false
+                if (current != generation) return@addOnCompleteListener
+                playChecking = false
+                updateChecking()
                 if (!task.isSuccessful) {
-                    if (requiredBuild > 0) message = "A frissítés ellenőrzése sikertelen. Próbáld újra."
+                    message = "A Google Play ellenőrzése sikertelen."
+                    if (manual && requiredBuild > 0) openStore()
                     return@addOnCompleteListener
                 }
                 val info = task.result ?: return@addOnCompleteListener
@@ -64,7 +117,9 @@ internal class RequiredUpdate(private val activity: ComponentActivity) {
                 val inProgress = availability == UpdateAvailability.DEVELOPER_TRIGGERED_UPDATE_IN_PROGRESS
                 if (inProgress || (availability == UpdateAvailability.UPDATE_AVAILABLE &&
                             info.availableVersionCode() > BuildConfig.VERSION_CODE)) {
-                    rememberBuild(maxOf(requiredBuild, info.availableVersionCode(), BuildConfig.VERSION_CODE + 1))
+                    playAvailable = maxOf(info.availableVersionCode(), BuildConfig.VERSION_CODE + 1)
+                    prefs.edit().putInt("build", playAvailable).apply()
+                    recompute()
                     if (manual || inProgress || !automaticAttempted) {
                         automaticAttempted = true
                         val options = AppUpdateOptions.newBuilder(AppUpdateType.IMMEDIATE).build()
@@ -72,24 +127,41 @@ internal class RequiredUpdate(private val activity: ComponentActivity) {
                             launching = runCatching {
                                 manager.startUpdateFlowForResult(info, launcher, options)
                             }.getOrDefault(false)
-                            if (!launching) message = "A frissítés nem indítható. Nyisd meg a Google Play Áruházat."
-                        } else {
+                        }
+                        if (!launching) {
                             message = "A frissítés a Google Play Áruházban telepíthető."
+                            if (manual) openStore()
                         }
                     }
                 } else if (availability == UpdateAvailability.UPDATE_NOT_AVAILABLE) {
-                    rememberBuild(0)
+                    playAvailable = 0
+                    prefs.edit().remove("build").apply()
+                    recompute()
                     automaticAttempted = false
+                    if (requiredBuild > 0) {
+                        message = "A kiadás szükséges, de a Play még nem kínálja fel. Próbáld újra."
+                        if (manual) openStore()
+                    } else message = ""
+                } else {
+                    message = "A Google Play nem adott egyértelmű verzióinformációt."
+                    if (manual && requiredBuild > 0) openStore()
                 }
             }
         } catch (_: Exception) {
-            checking = false
-            if (requiredBuild > 0) message = "A frissítés ellenőrzése sikertelen. Próbáld újra."
+            playChecking = false
+            updateChecking()
+            message = "A Google Play ellenőrzése sikertelen."
+            if (manual && requiredBuild > 0) openStore()
         }
     }
 
-    // Activity-scoped task listeners are removed on stop.
-    fun onStop() { checking = false }
+    fun onStop() {
+        handler.removeCallbacks(retry)
+        generation++
+        remoteChecking = false
+        playChecking = false
+        updateChecking()
+    }
 
     fun openStore() {
         val id = activity.packageName
@@ -118,7 +190,7 @@ internal fun RequiredUpdateScreen(update: RequiredUpdate) {
                     Text("Telepített verzió", style = MaterialTheme.typography.labelMedium)
                     Text("${BuildConfig.VERSION_NAME} · Build ${BuildConfig.VERSION_CODE}", style = MaterialTheme.typography.titleLarge)
                     HorizontalDivider()
-                    Text("Elérhető kiadás", style = MaterialTheme.typography.labelMedium)
+                    Text("Szükséges kiadás", style = MaterialTheme.typography.labelMedium)
                     Text("Build ${update.requiredBuild}", style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.primary)
                 }
                 Spacer(Modifier.height(24.dp))
@@ -128,7 +200,7 @@ internal fun RequiredUpdateScreen(update: RequiredUpdate) {
                 TextButton(onClick = update::openStore) { Text("Google Play megnyitása") }
                 if (update.message.isNotBlank()) Text(update.message, textAlign = TextAlign.Center)
                 Spacer(Modifier.height(16.dp))
-                Text("A mentett beállítások megmaradnak.", style = MaterialTheme.typography.bodySmall)
+                Text("A hívásvédelem és a mentett beállítások megmaradnak.", style = MaterialTheme.typography.bodySmall)
             }
         }
     }
