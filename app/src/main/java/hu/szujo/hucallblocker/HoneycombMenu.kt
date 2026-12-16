@@ -70,6 +70,7 @@ internal fun HoneyTile(action: HoneyAction, modifier: Modifier) {
         modifier = modifier.zIndex(if (pressed) 2f else 0f).graphicsLayer { scaleX = scale; scaleY = scale }
             .shadow(if (pressed) 8.dp else 2.dp, HoneyShape),
         shape = HoneyShape, color = color,
+        contentColor = if (pressed) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
     ) {
         Column(Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 6.dp),
@@ -77,8 +78,8 @@ internal fun HoneyTile(action: HoneyAction, modifier: Modifier) {
             Icon(action.icon, null, Modifier.size(25.dp), tint = MaterialTheme.colorScheme.primary)
             Spacer(Modifier.height(5.dp))
             Text(action.title, fontSize = 11.sp, lineHeight = 13.sp, fontWeight = FontWeight.SemiBold,
-                textAlign = TextAlign.Center)
-            action.detail?.let { Text(it, fontSize = 10.sp, textAlign = TextAlign.Center) }
+                textAlign = TextAlign.Center, color = if (pressed) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface)
+            action.detail?.let { Text(it, fontSize = 11.sp, textAlign = TextAlign.Center, color = if (pressed) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface) }
         }
     }
 }
