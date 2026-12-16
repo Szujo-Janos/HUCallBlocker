@@ -43,6 +43,8 @@ android {
 
 dependencies {
     implementation("com.google.android.play:app-update:2.1.0")
+    // Play Update brings an older transitive Fragment dependency; align it with Activity Result APIs.
+    implementation("androidx.fragment:fragment:1.8.9")
     val composeBom = platform("androidx.compose:compose-bom:2025.10.01")
     implementation(composeBom)
     implementation("androidx.compose.ui:ui")
