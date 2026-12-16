@@ -72,7 +72,7 @@ internal fun OptionsScreen(
         AboutDialog(onDismiss = { showAbout = false })
     }
     if (showHiddenHelp) {
-        AlertDialog(
+        PolishedDialog(
             onDismissRequest = { showHiddenHelp = false },
             title = { Text("Rejtett hívószámok") },
             text = {
