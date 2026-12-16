@@ -20,8 +20,18 @@ internal fun QuickAccessSettings() {
     var message by remember { mutableStateOf<String?>(null) }
     var showQuick by remember { mutableStateOf(false) }
     GroupHeading("Gyors elérés")
-    FeatureRow(Icons.Filled.Tune, "Gyorskapcsoló hozzáadása", "Védelem a lehúzható vezérlőpanelen",
-        onClick = { showQuick = true })
+    val addWidget: () -> Unit = {
+            val requested = runCatching {
+                val manager = AppWidgetManager.getInstance(context)
+                manager.isRequestPinAppWidgetSupported &&
+                    manager.requestPinAppWidget(ComponentName(context, ProtectionWidget::class.java), null, null)
+            }.getOrDefault(false)
+            if (!requested) message = "Érintsd hosszan a kezdőképernyőt, válaszd a Widgetek menüt, majd a HU hívásvédelem widgetet."
+    }
+    HoneyQuickRow(listOf(
+        HoneyAction(Icons.Filled.Tune, "Gyorskapcsoló", null) { showQuick = true },
+        HoneyAction(Icons.Filled.Widgets, "Widget", null, addWidget)
+    ))
     if (showQuick) PolishedDialog(onDismissRequest = { showQuick = false },
         title = { Text("Gyorskapcsoló") }, icon = Icons.Filled.Tune,
         text = { DetailCard {
@@ -51,15 +61,6 @@ internal fun QuickAccessSettings() {
                 if (!ok) message = "A gyorsbeállítások szerkesztőjében add hozzá a HU Call Blocker csempét."
             } else message = "Húzd le a gyorsbeállításokat, nyisd meg a szerkesztést, majd húzd a HU Call Blocker csempét az aktív csempék közé."
         }) { Text("Hozzáadás") } })
-    FeatureRow(Icons.Filled.Widgets, "Widget hozzáadása", "Védelmi állapot a kezdőképernyőn",
-        onClick = {
-            val requested = runCatching {
-                val manager = AppWidgetManager.getInstance(context)
-                manager.isRequestPinAppWidgetSupported &&
-                    manager.requestPinAppWidget(ComponentName(context, ProtectionWidget::class.java), null, null)
-            }.getOrDefault(false)
-            if (!requested) message = "Érintsd hosszan a kezdőképernyőt, válaszd a Widgetek menüt, majd a HU hívásvédelem widgetet."
-        })
     message?.let {
         PolishedDialog(onDismissRequest = { message = null }, title = { Text("Gyors elérés") }, icon = Icons.Filled.Widgets,
             text = { Text(it) }, confirmButton = { Button(onClick = { message = null }) { Text("Rendben") } })
