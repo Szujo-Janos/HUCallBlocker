@@ -85,25 +85,28 @@ internal fun RuleManagement(refresh: () -> Unit) {
         onClick = if (!busy) ({ importLauncher.launch(arrayOf("application/json", "text/plain", "application/octet-stream")) }) else null)
     if (busy) LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
 
-    if (showProfiles && preset == null && !showTravel && pendingAction == null) AlertDialog(onDismissRequest = { showProfiles = false },
-        title = { Text("Védelmi profilok") },
-        text = { Column(Modifier.heightIn(max = 440.dp).verticalScroll(rememberScrollState()),
+    if (showProfiles && preset == null && !showTravel && pendingAction == null) PolishedDialog(onDismissRequest = { showProfiles = false },
+        title = { Text("Védelmi profilok") }, icon = Icons.Filled.Tune,
+        text = { Column(Modifier.fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text("Kész profilok", style = MaterialTheme.typography.titleMedium)
             ProfilePresets.Mode.entries.forEach { mode ->
-                TextButton(onClick = {
+                DetailCard {
+                OutlinedButton(onClick = {
                     if (mode == ProfilePresets.Mode.TRAVEL) {
                         travelCountries = emptySet()
                         showTravel = true
                     } else preset = mode
                 }, modifier = Modifier.fillMaxWidth()) { Text(mode.label) }
                 Text(mode.description, style = MaterialTheme.typography.bodySmall)
+                }
             }
             HorizontalDivider()
             Text("Saját mentett profilok", style = MaterialTheme.typography.titleMedium)
             Text("Mentsd el a teljes aktuális szabálykészletet valamelyik helyre, majd válts közöttük.")
             LocalRuleBackup.slots.forEach { slot ->
                 val saved = profiles[slot]
+                DetailCard {
                 Text(slot, style = MaterialTheme.typography.titleMedium)
                 Text(if (saved == null) "Még nincs mentve" else "${saved.countries.size} ország · ${saved.allowed.size} engedélyezett · ${saved.blocked.size} tiltott",
                     style = MaterialTheme.typography.bodySmall)
@@ -114,10 +117,10 @@ internal fun RuleManagement(refresh: () -> Unit) {
                         TextButton(onClick = { pendingAction = slot to "delete" }) { Text("Törlés") }
                     }
                 }
-                HorizontalDivider()
+                }
             }
         } },
-        confirmButton = { TextButton(onClick = { showProfiles = false }) { Text("Bezárás") } })
+        confirmButton = { Button(onClick = { showProfiles = false }) { Text("Bezárás") } })
     if (showTravel) {
         CountrySelector(travelCountries, { iso, allowed ->
             travelCountries = if (allowed) travelCountries + iso else travelCountries - iso
@@ -130,9 +133,9 @@ internal fun RuleManagement(refresh: () -> Unit) {
         val selection = if (mode == ProfilePresets.Mode.TRAVEL)
             "\nKiválasztott országok: " + travelCountries.sorted().joinToString(", ") { CountryDialing.name(it) ?: it }
         else ""
-        AlertDialog(onDismissRequest = { preset = null },
+        PolishedDialog(onDismissRequest = { preset = null },
             title = { Text("${mode.label} profil alkalmazása?") },
-            text = { Column(Modifier.heightIn(max = 380.dp).verticalScroll(rememberScrollState()),
+            text = { Column(Modifier.fillMaxWidth(),
                 verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(mode.description + selection)
                 Text("A védelem kapcsolója, az időzített szünet és a saját mentett profilok nem változnak.")
@@ -151,12 +154,12 @@ internal fun RuleManagement(refresh: () -> Unit) {
             }) { Text("Alkalmazás") } },
             dismissButton = { TextButton(onClick = { preset = null }) { Text("Mégse") } })
     }
-    if (presetError) AlertDialog(onDismissRequest = { presetError = false },
+    if (presetError) PolishedDialog(onDismissRequest = { presetError = false },
         title = { Text("A profil nem alkalmazható") },
         text = { Text("A szabályok ellenőrzése sikertelen.") },
         confirmButton = { TextButton(onClick = { presetError = false }) { Text("Rendben") } })
     pendingAction?.let { (slot, action) ->
-        AlertDialog(onDismissRequest = { pendingAction = null },
+        PolishedDialog(onDismissRequest = { pendingAction = null },
             title = { Text(when (action) { "save" -> "Profil mentése"; "load" -> "Profil alkalmazása"; else -> "Profil törlése" }) },
             text = { Text(when (action) {
                 "save" -> "A jelenlegi szűrési szabályok a(z) $slot profilba kerülnek, a korábbi profil felülíródik."
@@ -179,14 +182,14 @@ internal fun RuleManagement(refresh: () -> Unit) {
             }) { Text("Rendben") } },
             dismissButton = { TextButton(onClick = { pendingAction = null }) { Text("Mégse") } })
     }
-    if (showExport) AlertDialog(onDismissRequest = { showExport = false },
-        title = { Text("Mentés fájlba") },
+    if (showExport) PolishedDialog(onDismissRequest = { showExport = false },
+        title = { Text("Mentés fájlba") }, icon = Icons.Filled.Save,
         text = { Text("A fájl tartalmazhat telefonszámokat. Nincs titkosítva. Csak megbízható helyre mentsd; a helyet te választod ki. A hívásnapló nem kerül bele.") },
         confirmButton = { Button(onClick = { showExport = false; exportLauncher.launch("HUCallBlocker-mentes.json") }) { Text("Mentés") } },
         dismissButton = { TextButton(onClick = { showExport = false }) { Text("Mégse") } })
     backup?.let { imported ->
-        AlertDialog(onDismissRequest = { backup = null },
-            title = { Text("Szabályok visszaállítása?") },
+        PolishedDialog(onDismissRequest = { backup = null },
+            title = { Text("Szabályok visszaállítása?") }, icon = Icons.Filled.FolderOpen,
             text = { Text("${imported.rules.countries.size} ország, ${imported.rules.allowed.size} engedélyezett és ${imported.rules.blocked.size} tiltott szám, ${imported.profiles.size} profil. A mentés felülírja a jelenlegi szabályokat és profilokat. A napló és a védelem kapcsolója nem változik.") },
             confirmButton = { Button(onClick = {
                 val ok = runCatching { LocalRuleBackup.restore(context, imported); profiles = LocalRuleBackup.profiles(context); refresh() }.isSuccess
@@ -195,6 +198,6 @@ internal fun RuleManagement(refresh: () -> Unit) {
             }) { Text("Visszaállítás") } },
             dismissButton = { TextButton(onClick = { backup = null }) { Text("Mégse") } })
     }
-    message?.let { AlertDialog(onDismissRequest = { message = null }, title = { Text("Beállítások") },
+    message?.let { PolishedDialog(onDismissRequest = { message = null }, title = { Text("Beállítások") },
         text = { Text(it) }, confirmButton = { TextButton(onClick = { message = null }) { Text("Rendben") } }) }
 }
