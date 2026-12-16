@@ -20,7 +20,8 @@ internal fun FilterScreen(
     setCountryAllowed: (String, Boolean) -> Unit,
     addNumber: (String, Boolean) -> Boolean,
     removeNumber: (String, Boolean) -> Unit,
-    openPrivateBlocking: () -> Unit
+    openPrivateBlocking: () -> Unit,
+    openProfiles: () -> Unit
 ) {
     var showCountries by remember { mutableStateOf(false) }
     var showNumbers by remember { mutableStateOf(false) }
@@ -63,28 +64,16 @@ internal fun FilterScreen(
                     Text("Névjegyengedély megadása")
                 }
             }
-            FeatureRow(
-                Icons.Filled.Public,
-                "Engedélyezett országok",
-                if (state.allowedCountries.isEmpty()) "Nincs országkivétel"
-                else "${state.allowedCountries.size} ország engedélyezve",
-                onClick = { showCountries = true }
-            )
+            HoneyQuickRow(listOf(
+                HoneyAction(Icons.Filled.Public, "Országok", "${state.allowedCountries.size}", { showCountries = true }),
+                HoneyAction(Icons.Filled.PhoneAndroid, "Számlisták", "${state.allowedNumbers.size + state.blockedNumbers.size}", { showNumbers = true }),
+                HoneyAction(Icons.Filled.Tune, "Profilok", null, openProfiles)
+            ))
             if (state.allowedCountries.isNotEmpty()) {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    state.allowedCountries.sorted().take(3).forEach { iso ->
-                        SmallTag(CountryDialing.name(iso) ?: iso, highlighted = true)
-                    }
-                    if (state.allowedCountries.size > 3)
-                        SmallTag("+${state.allowedCountries.size - 3}")
-                }
+                Text(state.allowedCountries.sorted().take(3).joinToString(" · ") { CountryDialing.name(it) ?: it } +
+                    if (state.allowedCountries.size > 3) " +${state.allowedCountries.size - 3}" else "",
+                    style = MaterialTheme.typography.bodySmall)
             }
-            FeatureRow(
-                Icons.Filled.PhoneAndroid,
-                "Saját számlisták",
-                "${state.allowedNumbers.size} engedélyezett · ${state.blockedNumbers.size} tiltott",
-                onClick = { showNumbers = true }
-            )
             HighlightMessage(
                 "Sorrend: saját tiltólista → saját engedélyezések → névjegyek → országkivételek. " +
                     "Az alkalmazásnak átadott magyar számokat csak akkor tiltjuk, ha külön a tiltólistára kerültek."
@@ -109,7 +98,7 @@ internal fun FilterScreen(
         }
     }
     if (showHiddenHelp) {
-        AlertDialog(
+        PolishedDialog(
             onDismissRequest = { showHiddenHelp = false },
             title = { Text("Rejtett számok") },
             text = {
