@@ -33,25 +33,34 @@ internal fun ProtectionTools(
             now = System.currentTimeMillis()
         }
     }
-    if (state.pauseUntil > 0) {
-        val seconds = ((state.pauseUntil - now).coerceAtLeast(0L) + 999) / 1000
-        val text = String.format(Locale.ROOT, "%02d:%02d:%02d", seconds / 3600, seconds / 60 % 60, seconds % 60)
-        FeatureRow(Icons.Filled.Timer, "Időzített szünet", "Hátralévő idő: $text",
-            trailing = { TextButton(onClick = resume) { Text("Folytatás") } })
-    } else if (state.active) {
-        FeatureRow(Icons.Filled.Timer, "Szüneteltetés", "15 perc, 1 óra, 4 óra vagy 24 óra",
-            onClick = { dialog = "pause" })
-    } else if (state.roleHeld) {
-        FeatureRow(Icons.Filled.PlayArrow, "Védelem visszakapcsolása", "A korábbi szabályokkal",
-            onClick = resume)
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            if (state.pauseUntil > 0) {
+                val seconds = ((state.pauseUntil - now).coerceAtLeast(0L) + 999) / 1000
+                val time = String.format(Locale.ROOT, "%02d:%02d:%02d", seconds / 3600, seconds / 60 % 60, seconds % 60)
+                HomeActionTile(Icons.Filled.PlayArrow, "Védelem folytatása", time,
+                    Modifier.weight(1f).fillMaxHeight(), resume)
+            } else if (state.active) {
+                HomeActionTile(Icons.Filled.Timer, "Szüneteltetés", "15 perc – 24 óra",
+                    Modifier.weight(1f).fillMaxHeight()) { dialog = "pause" }
+            } else if (state.roleHeld) {
+                HomeActionTile(Icons.Filled.PlayArrow, "Védelem bekapcsolása", "Korábbi szabályokkal",
+                    Modifier.weight(1f).fillMaxHeight(), resume)
+            } else {
+                HomeActionTile(Icons.Filled.Security, "Hívásvédelem", if (state.roleAvailable) "Engedélyezés" else "Nem támogatott",
+                    Modifier.weight(1f).fillMaxHeight(), if (state.roleAvailable) enableRole else null)
+            }
+            HomeActionTile(Icons.Filled.Search, "Szűrés kipróbálása", "Telefonszám ellenőrzése",
+                Modifier.weight(1f).fillMaxHeight()) { dialog = "test" }
+        }
+        Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            HomeActionTile(Icons.Filled.Assessment, "Statisztika", "Ma: ${state.statistics.today} tiltás",
+                Modifier.weight(1f).fillMaxHeight()) { dialog = "stats" }
+            HomeActionTile(Icons.Filled.VerifiedUser, "Védelmi ellenőrzés",
+                if (state.active) "Aktív védelem" else "Nem aktív",
+                Modifier.weight(1f).fillMaxHeight()) { dialog = "health" }
+        }
     }
-    FeatureRow(Icons.Filled.Search, "Szűrés kipróbálása", "Ellenőrzés valódi hívás nélkül",
-        onClick = { dialog = "test" })
-    FeatureRow(Icons.Filled.Assessment, "Statisztika", "Ma: ${state.statistics.today} · Ebben a hónapban: ${state.statistics.month}",
-        onClick = { dialog = "stats" })
-    FeatureRow(Icons.Filled.VerifiedUser, "Védelmi ellenőrzés",
-        if (state.active) "A hívásszűrés aktív" else "A védelem nem aktív",
-        onClick = { dialog = "health" })
 
     when (dialog) {
         "pause" -> PolishedDialog(onDismissRequest = { dialog = "" },
