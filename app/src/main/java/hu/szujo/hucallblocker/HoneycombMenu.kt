@@ -58,7 +58,7 @@ internal fun HoneycombMenu(width: Dp, actions: List<HoneyAction>) {
 }
 
 @Composable
-private fun HoneyTile(action: HoneyAction, modifier: Modifier) {
+internal fun HoneyTile(action: HoneyAction, modifier: Modifier) {
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
     val scale by animateFloatAsState(if (pressed) 1.10f else 1f,
@@ -79,6 +79,23 @@ private fun HoneyTile(action: HoneyAction, modifier: Modifier) {
             Text(action.title, fontSize = 11.sp, lineHeight = 13.sp, fontWeight = FontWeight.SemiBold,
                 textAlign = TextAlign.Center)
             action.detail?.let { Text(it, fontSize = 10.sp, textAlign = TextAlign.Center) }
+        }
+    }
+}
+
+@Composable
+internal fun HoneyQuickRow(actions: List<HoneyAction>) {
+    if (actions.isEmpty()) return
+    BoxWithConstraints(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+        val available = maxWidth
+        val perRow = if (available < 300.dp) 2 else 3
+        val tile = minOf((available - 16.dp * (perRow - 1)) / perRow, 144.dp)
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            actions.chunked(perRow).forEach { group ->
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    group.forEach { action -> HoneyTile(action, Modifier.size(tile, tile * .9f)) }
+                }
+            }
         }
     }
 }
