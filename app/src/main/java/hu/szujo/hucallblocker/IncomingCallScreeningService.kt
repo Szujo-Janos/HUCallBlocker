@@ -42,6 +42,10 @@ class IncomingCallScreeningService : CallScreeningService() {
                         decision.reason?.label ?: "Külföldi szám")
                 }.onFailure { Log.w("HUCallScreening", "A tiltási napló mentése sikertelen.") }
             }
+            if (responded && !decision.block) {
+                runCatching { BlockedCallStore.recordAllowed(this) }
+                    .onFailure { Log.w("HUCallScreening", "A hívásszámláló mentése sikertelen.") }
+            }
             runCatching { ProtectionNotification.sync(this) }
         }
 
