@@ -65,7 +65,7 @@ internal fun HomeScreen(state: ScreenState, enableRole: () -> Unit,
 
 @Composable
 private fun MetricStrip(label: String, value: String, modifier: Modifier) {
-    Surface(modifier, shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surfaceContainerLow) {
+    Surface(modifier, shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surfaceContainerLow, contentColor = MaterialTheme.colorScheme.onSurface) {
         Row(Modifier.padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(value, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold,
@@ -116,7 +116,7 @@ internal fun HomeWaves(active: Boolean, modifier: Modifier) {
     Canvas(modifier) {
         drawRect(base)
         val t = phase.value
-        drawCircle(brush = Brush.radialGradient(listOf(accent.copy(alpha = if (dark) .13f else .09f), Color.Transparent),
+        drawCircle(brush = Brush.radialGradient(listOf(accent.copy(alpha = if (dark) .09f else .09f), Color.Transparent),
             center = Offset(size.width * (.3f + .12f * sin(t)), size.height * .25f),
             radius = size.width * .9f), radius = size.width,
             center = Offset(size.width * (.3f + .12f * sin(t)), size.height * .25f))
@@ -129,7 +129,7 @@ internal fun HomeWaves(active: Boolean, modifier: Modifier) {
                     size.width * .66f, y + a * 2 * sin(t + i + 2), size.width, y + a * sin(t + i + 3))
                 lineTo(size.width, size.height); lineTo(0f, size.height); close()
             }
-            drawPath(wave, accent.copy(alpha = if (dark) .055f else .045f))
+            drawPath(wave, accent.copy(alpha = if (dark) .045f else .045f))
         }
     }
 }
