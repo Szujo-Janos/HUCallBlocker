@@ -4,4 +4,5 @@
     <queries><package android:name="hu.szujo.hucallblocker" /></queries>
     <application android:theme="@android:style/Theme.Material.Light.NoActionBar" />
     <instrumentation android:name=".WidgetHostTest" android:targetPackage="hu.szujo.widgettest" />
+    <instrumentation android:name=".PinTest" android:targetPackage="hu.szujo.widgettest" />
 </manifest>

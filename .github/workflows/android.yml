@@ -12,6 +12,7 @@ permissions:
 
 jobs:
   ellenorzes:
+    if: github.ref != 'refs/heads/build-41-widget-compat' || github.event_name != 'push' || !startsWith(github.event.head_commit.message, 'Widget CI only:')
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -96,7 +97,13 @@ jobs:
           retention-days: 90
 
   widget:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/build-41-widget-compat'
+    if: >-
+      always() && !cancelled() && github.event_name == 'push' &&
+      github.ref == 'refs/heads/build-41-widget-compat' &&
+      (needs.ellenorzes.result == 'success' || needs.ellenorzes.result == 'skipped')
+    permissions:
+      contents: read
+      actions: read
     needs: ellenorzes
     runs-on: ubuntu-latest
     timeout-minutes: 18
@@ -110,8 +117,22 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+      - name: Változatlan forrás esetén a már lefordított AAB ellenőrzése
+        if: needs.ellenorzes.result == 'skipped'
+        id: previous
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          source="$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=HUCallBlocker-alairatlan-AAB&per_page=30" --jq '.artifacts | map(select(.expired == false and .workflow_run.head_branch == "build-41-widget-compat")) | first | .workflow_run | [.id, .head_sha] | @tsv')"
+          read -r run sha <<< "$source"
+          git fetch --depth=1 origin "$sha"
+          git diff --exit-code "$sha" HEAD -- . ':!.github/workflows' ':!scripts/widget-test'
+          echo "run=$run" >> "$GITHUB_OUTPUT"
       - uses: actions/download-artifact@v4
         with:
           name: HUCallBlocker-alairatlan-AAB
+          github-token: ${{ github.token }}
+          run-id: ${{ steps.previous.outputs.run || github.run_id }}
       - name: Kiadási AAB tesztelése külön widgetgazdával
         run: bash scripts/widget-test/run.sh ${{ matrix.api }}
