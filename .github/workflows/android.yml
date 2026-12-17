@@ -57,7 +57,16 @@ jobs:
 
       - name: Kiadási változat fordítása aláírás nélkül
         if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/build-41-widget-compat'
-        run: bash scripts/gradle-ci.sh assembleRelease bundleRelease
+        run: bash scripts/gradle-ci.sh assembleRelease bundleRelease assembleWidgetCheck
+
+      - name: Külön telepíthető widgetpróba
+        if: github.ref == 'refs/heads/build-41-widget-compat'
+        uses: actions/upload-artifact@v4
+        with:
+          name: HUCallBlocker-widgetproba
+          path: app/build/outputs/apk/widgetCheck/*.apk
+          if-no-files-found: error
+          retention-days: 7
 
       - name: Aláíratlan kiadási APK mentése
         if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/build-41-widget-compat'

@@ -55,7 +55,10 @@
     <string name="notification_channel_description">Állapotsori jelzés az aktív hívásvédelemhez.</string>
 
     <string name="footer_text">A szűrés az előhívót figyeli. Rejtett vagy helyi formátumú számokat nem tilt automatikusan.</string>
-    <string name="widget_title">HU hívásvédelem</string>
+    <string name="widget_title">HU Call Blocker – Radar</string>
     <string name="widget_open">Megnyitás</string>
     <string name="widget_description">A hívásvédelem állapota és gyors megnyitása.</string>
+    <string name="widget_mini_title">HU Call Blocker – Mini</string>
+    <string name="widget_compact_title">HU Call Blocker – Kompakt</string>
+    <string name="widget_detailed_title">HU Call Blocker – Részletes</string>
 </resources>

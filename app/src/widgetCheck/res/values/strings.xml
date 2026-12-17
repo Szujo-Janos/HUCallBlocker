@@ -1,0 +1,7 @@
+<resources>
+    <string name="app_name">HU Widgetpróba</string>
+    <string name="widget_title">Próba – Radar</string>
+    <string name="widget_mini_title">Próba – Mini</string>
+    <string name="widget_compact_title">Próba – Kompakt</string>
+    <string name="widget_detailed_title">Próba – Részletes</string>
+</resources>

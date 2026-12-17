@@ -66,7 +66,8 @@ internal object BlockedCallStore {
     @Synchronized
     fun widgetCounts(context: Context): WidgetCounts {
         val prefs = context.getSharedPreferences(FILE, Context.MODE_PRIVATE)
-        val blocked = prefs.getLong(KEY_TOTAL, read(context).size.toLong())
+        val blocked = if (prefs.contains(KEY_TOTAL)) prefs.getLong(KEY_TOTAL, 0L)
+            else read(context).size.toLong()
         return WidgetCounts(blocked + prefs.getLong(KEY_ALLOWED_COUNT, 0L), blocked)
     }
 

@@ -13,8 +13,8 @@ android {
         applicationId = "hu.szujo.hucallblocker"
         minSdk = 29
         targetSdk = 36
-        versionCode = 40
-        versionName = "1.5.5"
+        versionCode = 41
+        versionName = "1.5.6"
     }
 
     buildTypes {
@@ -26,6 +26,13 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
+        }
+        create("widgetCheck") {
+            initWith(getByName("release"))
+            applicationIdSuffix = ".widgetcheck"
+            versionNameSuffix = "-widgetcheck"
+            matchingFallbacks += "release"
+            signingConfig = signingConfigs.getByName("debug")
         }
     }
 
