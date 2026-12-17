@@ -1,0 +1,7 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="hu.szujo.widgettest">
+    <uses-sdk android:minSdkVersion="29" android:targetSdkVersion="36" />
+    <queries><package android:name="hu.szujo.hucallblocker" /></queries>
+    <application android:theme="@android:style/Theme.Material.Light.NoActionBar" />
+    <instrumentation android:name=".WidgetHostTest" android:targetPackage="hu.szujo.widgettest" />
+</manifest>
