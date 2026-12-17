@@ -32,7 +32,17 @@ public final class WidgetHostTest extends Instrumentation {
         try {
             context = getTargetContext();
             manager = AppWidgetManager.getInstance(context);
-            main(() -> { host = new AppWidgetHost(context, 413); host.startListening(); });
+            main(() -> { host = new AppWidgetHost(context, 413) {
+                @Override protected AppWidgetHostView onCreateView(Context c, int widgetId, AppWidgetProviderInfo info) {
+                    return new AppWidgetHostView(c) {
+                        @Override public void updateAppWidget(RemoteViews incoming) {
+                            Log.i(TAG, "Host received " + (incoming == null ? "initial view" : "live RemoteViews"));
+                            super.updateAppWidget(incoming);
+                        }
+                    };
+                }
+            };
+            host.startListening(); });
             List<AppWidgetProviderInfo> widgets = manager.getInstalledProvidersForPackage(
                 app, android.os.Process.myUserHandle());
             if (widgets.size() != 4) throw new AssertionError("Providers: " + widgets.size());
@@ -84,7 +94,8 @@ public final class WidgetHostTest extends Instrumentation {
     private void waitForWidget(String name, int expected) {
         ready = false;
         ArrayList<String> labels = new ArrayList<>();
-        for (int attempt = 0; attempt < 60 && !ready; attempt++) {
+        long start = SystemClock.elapsedRealtime();
+        for (int attempt = 0; attempt < 240 && !ready; attempt++) {
             SystemClock.sleep(150);
             main(() -> {
                 labels.clear();
@@ -101,6 +112,7 @@ public final class WidgetHostTest extends Instrumentation {
                     || s.equals("Aktív")) && zeros == expected && labels.contains("[image]");
             });
         }
+        Log.i(TAG, "Waited " + (SystemClock.elapsedRealtime() - start) + " ms: " + labels);
         if (!ready) throw new AssertionError(name + " failed to render: " + labels);
     }
 

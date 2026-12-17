@@ -38,8 +38,20 @@ public final class PinTest extends Instrumentation {
             Log.i(TAG, "Launcher confirmation: " + add.getPackageName());
             tap(add);
             SystemClock.sleep(3000);
-            // Verify live data on the actual home screen, not just request acceptance.
-            AccessibilityNodeInfo widget = waitFor("Engedély", 15);
+            // The Pixel launcher returns to our activity after confirming. Open Home
+            // explicitly, then search the launcher's pages just as a user would.
+            if (find("Engedély") == null) {
+                AccessibilityNodeInfo home = find("Kezdőképernyő");
+                if (home != null) tap(home);
+                else ui.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_HOME);
+                SystemClock.sleep(2200);
+            }
+            for (int page = 0; page < 4 && find("Engedély") == null; page++) {
+                Log.i(TAG, "Launcher page " + page + " " + visible);
+                touch(0.85f, 0.53f, 0.13f, 0.53f, 20);
+                SystemClock.sleep(1300);
+            }
+            AccessibilityNodeInfo widget = waitFor("Engedély", 8);
             Log.i(TAG, "Live home screen widget: " + widget.getPackageName());
             tap(widget);
             waitFor("Opciók|Mini .*|Kezdőképernyő", 15);

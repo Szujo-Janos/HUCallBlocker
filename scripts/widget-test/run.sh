@@ -31,7 +31,10 @@ emulator -avd ci -no-window -no-snapshot -no-boot-anim -no-audio -gpu swiftshade
 emu=$!
 cleanup() {
   if [[ $? != 0 ]]; then
-    tail -30 emulator.log
+    tail -8 emulator.log
+    timeout 6 adb shell dumpsys appwidget | grep -E 'hucallblocker|hu.szujo.widgettest' | tail -22 || true
+    timeout 6 adb shell dumpsys activity broadcasts | grep -E 'APPWIDGET|ProtectionWidget' | tail -32 || true
+    timeout 6 adb logcat -d | grep -E 'hu.szujo.hucallblocker|AppWidgetService|WidgetHost|denial' | tail -50 || true
     timeout 10 adb logcat -d -s HUWidgetTest HUWidget AppWidgetHostView RemoteViews AndroidRuntime | tail -100 || true
   fi
   kill "$emu" || true
@@ -58,14 +61,14 @@ adb shell settings put global animator_duration_scale 0
 java -jar bundletool.jar build-apks --connected-device --bundle="$GITHUB_WORKSPACE/app-release.aab" \
     --ks=ci.jks --ks-key-alias=ci --ks-pass=pass:android --key-pass=pass:android --output=release.apks
 java -jar bundletool.jar install-apks --apks=release.apks
-adb install host.apk
+adb install --no-incremental host.apk
 adb shell am start -W -n hu.szujo.hucallblocker/.MainActivity
 adb shell appwidget grantbind --package hu.szujo.widgettest --user 0
 timeout 100 adb shell am instrument -w hu.szujo.widgettest/.WidgetHostTest | tee output.log
 grep -q 'PASS-ALL-FOUR' output.log
 trial="$(find "$GITHUB_WORKSPACE/trial" -name '*.apk' -print -quit)"
 apksigner verify --verbose "$trial"
-adb install "$trial"
+adb install --no-incremental "$trial"
 adb shell am start -W -n hu.szujo.hucallblocker.widgetcheck/hu.szujo.hucallblocker.WidgetCheckActivity
 timeout 100 adb shell am instrument -w -e trial yes hu.szujo.widgettest/.WidgetHostTest | tee trial.log
 grep -q 'PASS-ALL-FOUR' trial.log
