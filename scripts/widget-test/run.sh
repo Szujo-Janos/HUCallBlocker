@@ -63,6 +63,12 @@ adb shell am start -W -n hu.szujo.hucallblocker/.MainActivity
 adb shell appwidget grantbind --package hu.szujo.widgettest --user 0
 timeout 100 adb shell am instrument -w hu.szujo.widgettest/.WidgetHostTest | tee output.log
 grep -q 'PASS-ALL-FOUR' output.log
+trial="$(find "$GITHUB_WORKSPACE/trial" -name '*.apk' -print -quit)"
+apksigner verify --verbose "$trial"
+adb install "$trial"
+adb shell am start -W -n hu.szujo.hucallblocker.widgetcheck/hu.szujo.hucallblocker.WidgetCheckActivity
+timeout 100 adb shell am instrument -w -e trial yes hu.szujo.widgettest/.WidgetHostTest | tee trial.log
+grep -q 'PASS-ALL-FOUR' trial.log
 adb shell appwidget revokebind --package hu.szujo.widgettest --user 0
 adb logcat -d -s HUWidgetTest HUWidget
 if [[ "$api" == 36 ]]; then

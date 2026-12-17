@@ -11,7 +11,7 @@ import java.util.*;
 
 /** Isolated emulator-only host. No app resources, classes or permissions are shared. */
 public final class WidgetHostTest extends Instrumentation {
-    private static final String APP = "hu.szujo.hucallblocker";
+    private String app = "hu.szujo.hucallblocker";
     private static final String TAG = "HUWidgetTest";
     private AppWidgetHost host;
     private AppWidgetManager manager;
@@ -21,7 +21,11 @@ public final class WidgetHostTest extends Instrumentation {
     private volatile boolean ready;
     private volatile Throwable failure;
 
-    @Override public void onCreate(Bundle args) { super.onCreate(args); start(); }
+    @Override public void onCreate(Bundle args) {
+        super.onCreate(args);
+        if (args != null && "yes".equals(args.getString("trial"))) app += ".widgetcheck";
+        start();
+    }
 
     @Override public void onStart() {
         Bundle result = new Bundle();
@@ -30,7 +34,7 @@ public final class WidgetHostTest extends Instrumentation {
             manager = AppWidgetManager.getInstance(context);
             main(() -> { host = new AppWidgetHost(context, 413); host.startListening(); });
             List<AppWidgetProviderInfo> widgets = manager.getInstalledProvidersForPackage(
-                APP, android.os.Process.myUserHandle());
+                app, android.os.Process.myUserHandle());
             if (widgets.size() != 4) throw new AssertionError("Providers: " + widgets.size());
             for (AppWidgetProviderInfo info : widgets) verify(info);
             result.putString("result", "PASS-ALL-FOUR");
@@ -54,7 +58,7 @@ public final class WidgetHostTest extends Instrumentation {
             name.endsWith("DetailedProtectionWidget") ? 3 : 2;
         main(() -> {
             // Validate initialLayout separately, before the receiver sends any data.
-            View initial = new RemoteViews(APP, info.initialLayout).apply(context, new FrameLayout(context));
+            View initial = new RemoteViews(app, info.initialLayout).apply(context, new FrameLayout(context));
             if (initial == null) throw new AssertionError(name);
             id = host.allocateAppWidgetId();
             if (!manager.bindAppWidgetIdIfAllowed(id, info.provider))
@@ -74,7 +78,7 @@ public final class WidgetHostTest extends Instrumentation {
         main(() -> { host.stopListening(); host.startListening(); view = host.createView(context, id, info); });
         waitForWidget(name, expected);
         main(() -> host.deleteAppWidgetId(id));
-        Log.i(TAG, "PASS " + name + " initial, bind, update, reattach");
+        Log.i(TAG, "PASS " + app + " " + name + " initial, bind, update, reattach");
     }
 
     private void waitForWidget(String name, int expected) {
